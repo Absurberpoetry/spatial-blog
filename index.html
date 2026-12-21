@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>白境美术馆 · 个人空间博客</title>
-  <meta name="description" content="纯白现代美术馆拱廊伪3D空间中的可编辑个人博客：自然上下滚动浏览、真实颜料泼洒、实体透明拼图、画架玻璃画布、透明黑胶唱片与玻璃便签夹。" />
+  <meta name="description" content="纯白现代美术馆拱廊伪3D空间中的可编辑个人博客：自然上下滚动让当前器物侧移让道，远景器物沿纵深走近；结合真实颜料泼洒环节、咬合透明拼图、玻璃画架、透明黑胶唱片与玻璃便签夹。" />
   <style>
     :root {
       --bg-gallery: #fcfcfd;
@@ -13,22 +13,20 @@
       --ink-faint: #8a93a2;
       --line: rgba(20, 23, 29, 0.12);
 
-      /* Gallery Paint Pigments */
       --paint-red: #e23d28;
       --paint-blue: #1a4fff;
       --paint-yellow: #eab000;
       --paint-green: #0b966b;
       --paint-ink: #181c24;
 
-      /* Crisp High-FPS Liquid Glass */
       --glass-bg: linear-gradient(
         138deg,
-        rgba(255, 255, 255, 0.74) 0%,
-        rgba(246, 249, 253, 0.50) 52%,
-        rgba(255, 255, 255, 0.68) 100%
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(246, 249, 253, 0.54) 52%,
+        rgba(255, 255, 255, 0.72) 100%
       );
-      --glass-rim: rgba(255, 255, 255, 0.94);
-      --glass-stroke: rgba(20, 23, 29, 0.14);
+      --glass-rim: rgba(255, 255, 255, 0.95);
+      --glass-stroke: rgba(20, 23, 29, 0.15);
       --glass-shadow:
         0 26px 52px -20px rgba(15, 23, 42, 0.16),
         0 6px 18px -6px rgba(15, 23, 42, 0.08);
@@ -40,7 +38,6 @@
     *, *::before, *::after { box-sizing: border-box; }
 
     html {
-      scroll-behavior: smooth;
       background: var(--bg-gallery);
     }
 
@@ -56,7 +53,15 @@
       overflow-x: hidden;
     }
 
-    /* Fullscreen White Architectural Arched Gallery + Real Paint Puddles Canvas */
+    /* Native Vertical Scroll Track — Gives real browser scrollbar & natural smooth vertical scrolling */
+    .scroll-track {
+      position: relative;
+      width: 100%;
+      height: 600vh;
+      pointer-events: none;
+    }
+
+    /* Fullscreen White Architectural Arched Gallery Canvas */
     #galleryCanvas {
       position: fixed;
       inset: 0;
@@ -67,7 +72,7 @@
       display: block;
     }
 
-    /* Minimal Top Navigation — Quiet, Clean, Zero Clutter */
+    /* Minimal Top Navigation */
     .top-bar {
       position: fixed;
       top: 20px;
@@ -89,10 +94,11 @@
       text-decoration: none;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(20, 23, 29, 0.1);
+      cursor: pointer;
     }
 
     .top-actions {
@@ -110,7 +116,7 @@
       padding: 8px 16px;
       border-radius: 999px;
       border: 1px solid rgba(20, 23, 29, 0.14);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: var(--ink);
@@ -152,7 +158,7 @@
       font-size: 12px;
     }
 
-    /* Quiet Vertical Progress Indicator on Right Edge */
+    /* Quiet Right-Edge Gallery Stop Dots */
     .scroll-dots {
       position: fixed;
       right: 22px;
@@ -181,37 +187,43 @@
     }
 
     /* ============================================================
-       NATURAL VERTICAL SCROLL GALLERY STOPS
-       Each stop displays ONE sculptural real-world object in 3D space
+       FIXED 3D CORRIDOR STAGE — Objects live inside the white 3D hallway!
+       Current object glides aside; distant next object approaches as you scroll!
        ============================================================ */
-    .gallery-flow {
-      position: relative;
+    .corridor-stage {
+      position: fixed;
+      inset: 0;
       z-index: 10;
-      width: 100%;
+      perspective: 1150px;
+      perspective-origin: 50% 49%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .gallery-stop {
-      min-height: 100vh;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 92px 28px 80px;
-      perspective: 1300px;
-      perspective-origin: 50% 50%;
-    }
-
-    .stop-stage {
-      width: 100%;
+    .corridor-stop {
+      position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 76px 24px 64px;
       transform-style: preserve-3d;
       will-change: transform, opacity;
+      pointer-events: none;
+      visibility: hidden;
     }
 
-    /* Shared Elastic Liquid Glass Physical Surface */
+    .corridor-stop.in-view {
+      visibility: visible;
+    }
+
+    .corridor-stop.is-front {
+      pointer-events: auto;
+    }
+
+    /* Elastic Liquid Glass Object Base */
     .elastic-obj {
       position: relative;
       transform-style: preserve-3d;
@@ -234,7 +246,6 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Inline edit visual highlight */
     body.edit-mode [data-editable] {
       outline: 1.5px dashed var(--paint-blue);
       outline-offset: 4px;
@@ -251,11 +262,11 @@
     body.edit-mode .edit-only { display: inline-flex; }
 
     /* ============================================================
-       OBJECT 1: MUSEUM STANDING GLASS PLAQUE (透明亚克力美术馆立碑)
+       STOP 1: MUSEUM STANDING GLASS PLAQUE (透明亚克力立碑)
        ============================================================ */
     .plaque-wrap {
       position: relative;
-      width: min(560px, 92vw);
+      width: min(540px, 90vw);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -265,7 +276,7 @@
     .plaque-slab {
       position: relative;
       width: 100%;
-      padding: 58px 48px 50px;
+      padding: 56px 46px 48px;
       border-radius: 22px 22px 10px 10px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
@@ -280,7 +291,6 @@
       transform-style: preserve-3d;
     }
 
-    /* Thick acrylic beveled bottom & back glass edge */
     .plaque-slab::before {
       content: "";
       position: absolute;
@@ -292,13 +302,12 @@
       pointer-events: none;
     }
 
-    /* Sculptural physical glass base plinth holding the plaque upright */
     .plaque-base {
       width: 66%;
       height: 18px;
       margin-top: -4px;
       border-radius: 6px 6px 14px 14px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(226, 232, 240, 0.72));
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(226, 232, 240, 0.75));
       border: 1px solid rgba(20, 23, 29, 0.16);
       box-shadow: 0 18px 34px -8px rgba(15, 23, 42, 0.22);
       transform: translateZ(-6px) rotateX(25deg);
@@ -307,7 +316,7 @@
     .plaque-title {
       margin: 0 0 14px;
       font-family: var(--font-serif);
-      font-size: clamp(32px, 4.8vw, 48px);
+      font-size: clamp(32px, 4.6vw, 46px);
       font-weight: 700;
       letter-spacing: 0.06em;
       line-height: 1.22;
@@ -316,7 +325,7 @@
     }
 
     .plaque-sub {
-      margin: 0 auto 28px;
+      margin: 0 auto 26px;
       max-width: 34ch;
       font-size: 15px;
       color: var(--ink-soft);
@@ -349,7 +358,7 @@
     .avatar-coin img { width: 100%; height: 100%; object-fit: cover; }
 
     .scroll-hint-line {
-      margin-top: 38px;
+      margin-top: 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -360,19 +369,19 @@
     }
     .scroll-hint-stem {
       width: 1px;
-      height: 34px;
+      height: 30px;
       background: linear-gradient(180deg, rgba(20,23,29,0.45), transparent);
     }
 
     /* ============================================================
-       OBJECT 2: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW (实体咬合拼图)
+       STOP 2: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW (实体咬合拼图)
        ============================================================ */
     .jigsaw-object-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
-      width: min(640px, 94vw);
+      gap: 20px;
+      width: min(620px, 92vw);
       transform-style: preserve-3d;
     }
 
@@ -407,11 +416,9 @@
       transition: fill 0.2s ease, stroke 0.2s ease;
     }
 
-    .jigsaw-svg-piece:hover {
-      z-index: 6;
-    }
+    .jigsaw-svg-piece:hover { z-index: 6; }
     .jigsaw-svg-piece:hover .jigsaw-hit {
-      fill: rgba(255, 255, 255, 0.9);
+      fill: rgba(255, 255, 255, 0.92);
       stroke: rgba(20, 23, 29, 0.42);
     }
 
@@ -425,7 +432,6 @@
       pointer-events: auto;
       cursor: pointer;
       padding: 8px;
-      transform: translateZ(16px);
     }
 
     .jigsaw-word {
@@ -451,11 +457,11 @@
     }
 
     /* ============================================================
-       OBJECT 3: GLASS CANVAS ON MINIMAL EASEL WITH REAL PAINT PUDDLE (玻璃画架)
+       STOP 3: GLASS CANVAS ON MINIMAL EASEL WITH REAL PAINT PUDDLE (玻璃画架)
        ============================================================ */
     .easel-assembly {
       position: relative;
-      width: min(580px, 92vw);
+      width: min(560px, 90vw);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -464,7 +470,7 @@
 
     .easel-top-peg {
       width: 26px;
-      height: 22px;
+      height: 20px;
       border-radius: 6px 6px 2px 2px;
       background: linear-gradient(180deg, #2b303a, #171a20);
       margin-bottom: -4px;
@@ -475,22 +481,20 @@
     .easel-canvas-frame {
       position: relative;
       width: 100%;
-      min-height: 330px;
+      min-height: 315px;
       border-radius: 14px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
       -webkit-backdrop-filter: blur(10px) saturate(140%);
       border: 2px solid rgba(255, 255, 255, 0.96);
       outline: 1.5px solid rgba(20, 23, 29, 0.16);
-      box-shadow:
-        var(--glass-shadow),
-        inset 0 2px 0 #fff;
+      box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 46px 42px;
+      padding: 44px 40px;
       transform-style: preserve-3d;
     }
 
@@ -504,7 +508,6 @@
       pointer-events: none;
     }
 
-    /* Real Wet Paint Puddle Canvas layered INSIDE the glass easel */
     #easelPaintCanvas {
       position: absolute;
       inset: 0;
@@ -519,18 +522,18 @@
       z-index: 4;
       margin: 0;
       font-family: var(--font-serif);
-      font-size: clamp(22px, 3vw, 31px);
+      font-size: clamp(21px, 2.9vw, 30px);
       line-height: 1.48;
       text-align: center;
       color: var(--ink);
       max-width: 24ch;
-      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.92), 0 0 8px rgba(255, 255, 255, 0.95);
+      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.95);
       transform: translateZ(18px);
     }
 
     .easel-ledge {
       width: 106%;
-      height: 14px;
+      height: 13px;
       border-radius: 4px;
       background: linear-gradient(180deg, #2b303a, #14171d);
       box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.34);
@@ -541,7 +544,7 @@
     .easel-legs {
       position: relative;
       width: 78%;
-      height: 54px;
+      height: 50px;
       pointer-events: none;
     }
     .easel-legs::before,
@@ -550,7 +553,7 @@
       position: absolute;
       top: 0;
       width: 8px;
-      height: 58px;
+      height: 54px;
       background: linear-gradient(180deg, #252a34, rgba(20, 23, 29, 0.15));
       border-radius: 0 0 4px 4px;
     }
@@ -558,27 +561,26 @@
     .easel-legs::after { right: 16%; transform: rotate(-10deg); }
 
     /* ============================================================
-       OBJECT 4: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS (黑胶唱片 / 拍立得)
+       STOP 4: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS (黑胶 / 拍立得)
        ============================================================ */
     .records-section {
-      width: min(860px, 95vw);
+      width: min(840px, 94vw);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       transform-style: preserve-3d;
     }
 
-    /* Mode 1: Physical Translucent Vinyl Record Sleeves on Gallery Shelf */
     .vinyl-shelf {
       position: relative;
       width: 100%;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 44px;
+      gap: 42px;
       flex-wrap: wrap;
-      padding: 20px 16px 26px;
+      padding: 18px 16px 24px;
       transform-style: preserve-3d;
     }
 
@@ -586,16 +588,16 @@
       width: 100%;
       height: 10px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(220,226,235,0.7));
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(220,226,235,0.72));
       border: 1px solid rgba(20, 23, 29, 0.14);
       box-shadow: 0 22px 34px -10px rgba(15, 23, 42, 0.22);
-      margin-top: -18px;
+      margin-top: -16px;
     }
 
     .vinyl-item {
       position: relative;
-      width: 214px;
-      height: 214px;
+      width: 210px;
+      height: 210px;
       cursor: pointer;
       transform-style: preserve-3d;
       transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -606,13 +608,12 @@
       z-index: 10;
     }
 
-    /* Translucent Glass Vinyl Disc peeking out & sliding right on hover */
     .vinyl-disc {
       position: absolute;
       top: 9px;
       right: -22px;
-      width: 196px;
-      height: 196px;
+      width: 192px;
+      height: 192px;
       border-radius: 50%;
       background:
         radial-gradient(circle at center,
@@ -636,7 +637,6 @@
       transform: translateZ(-8px) translateX(48px) rotate(85deg);
     }
 
-    /* Translucent Liquid-Glass Record Sleeve */
     .vinyl-sleeve {
       position: relative;
       width: 100%;
@@ -656,7 +656,6 @@
       z-index: 2;
     }
 
-    /* Subtle paint blot accent printed on the vinyl cover */
     .sleeve-paint-blot {
       position: absolute;
       top: -18px;
@@ -674,7 +673,7 @@
       z-index: 2;
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       line-height: 1.38;
       color: var(--ink);
@@ -696,21 +695,20 @@
       border-top: 1px solid rgba(20, 23, 29, 0.1);
     }
 
-    /* Mode 2: Scattered Tactile Polaroid Photo Prints (拍立得相纸) */
     .polaroid-table {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 26px;
-      padding: 12px 0;
+      gap: 24px;
+      padding: 10px 0;
     }
 
     .polaroid-card {
-      width: 212px;
-      padding: 12px 12px 20px;
+      width: 208px;
+      padding: 12px 12px 18px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid rgba(20, 23, 29, 0.13);
       box-shadow: 0 22px 40px -16px rgba(15, 23, 42, 0.2);
       cursor: pointer;
@@ -727,19 +725,19 @@
     .polaroid-window {
       position: relative;
       width: 100%;
-      height: 156px;
+      height: 150px;
       border-radius: 3px;
       background: linear-gradient(145deg, rgba(245, 247, 250, 0.85), rgba(235, 240, 248, 0.6));
       border: 1px solid rgba(20, 23, 29, 0.08);
       overflow: hidden;
       display: grid;
       place-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .polaroid-caption {
       font-family: var(--font-serif);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--ink);
       line-height: 1.35;
@@ -754,20 +752,20 @@
     }
 
     /* ============================================================
-       OBJECT 5: BRUSHED-METAL GLASS CLIPBOARD (金属夹玻璃便签板)
+       STOP 5: BRUSHED-METAL GLASS CLIPBOARD (金属夹玻璃便签板)
        ============================================================ */
     .clipboard-obj {
       position: relative;
-      width: min(500px, 92vw);
-      padding-top: 20px;
+      width: min(490px, 90vw);
+      padding-top: 18px;
       transform-style: preserve-3d;
     }
 
     .clipboard-metal-clip {
       position: relative;
       margin: 0 auto -16px;
-      width: 136px;
-      height: 36px;
+      width: 132px;
+      height: 34px;
       border-radius: 10px 10px 6px 6px;
       background: linear-gradient(180deg, #e8edf4 0%, #c8d0dc 52%, #aeb8c7 100%);
       border: 1px solid rgba(20, 23, 29, 0.24);
@@ -789,7 +787,7 @@
     .clipboard-board {
       position: relative;
       border-radius: 20px;
-      padding: 40px 34px 30px;
+      padding: 38px 32px 28px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
       -webkit-backdrop-filter: blur(10px) saturate(140%);
@@ -798,7 +796,7 @@
       box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       transform-style: preserve-3d;
     }
 
@@ -825,7 +823,7 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       border: 1px solid rgba(20, 23, 29, 0.1);
       border-left: 4px solid var(--slip-color, var(--paint-red));
       font-size: 14px;
@@ -843,16 +841,13 @@
     }
     body.edit-mode .memo-del { display: inline; }
 
-    .memo-form {
-      display: flex;
-      gap: 8px;
-    }
+    .memo-form { display: flex; gap: 8px; }
 
     .clean-input,
     .clean-textarea {
       flex: 1;
       width: 100%;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(20, 23, 29, 0.16);
       border-radius: 12px;
       padding: 9px 13px;
@@ -878,7 +873,7 @@
     }
 
     /* ============================================================
-       READER & LIVE MARKDOWN EDITOR MODAL (3D Depth Pop)
+       READER & LIVE MARKDOWN EDITOR MODAL
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -889,7 +884,7 @@
       justify-content: center;
       padding: 20px;
       perspective: 1200px;
-      background: rgba(252, 252, 253, 0.65);
+      background: rgba(252, 252, 253, 0.68);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       opacity: 0;
@@ -904,7 +899,7 @@
       display: flex;
       flex-direction: column;
       border-radius: 22px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid #fff;
       outline: 1px solid rgba(20, 23, 29, 0.14);
       box-shadow: 0 32px 70px -20px rgba(15, 23, 42, 0.22);
@@ -989,11 +984,7 @@
       max-height: 360px;
     }
 
-    .paint-swatches {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .paint-swatches { display: flex; gap: 8px; align-items: center; }
     .swatch {
       width: 22px;
       height: 22px;
@@ -1029,136 +1020,132 @@
     }
 
     @media (max-width: 720px) {
-      .plaque-slab { padding: 40px 26px 36px; }
-      .easel-canvas-frame { padding: 34px 24px; min-height: 260px; }
+      .plaque-slab { padding: 38px 24px 34px; }
+      .easel-canvas-frame { padding: 32px 22px; min-height: 250px; }
       .scroll-dots { right: 10px; }
       .editor-grid, .editor-split { grid-template-columns: 1fr; }
       .field.full { grid-column: span 1; }
-      .vinyl-shelf { gap: 28px; }
+      .vinyl-shelf { gap: 22px; }
+      .vinyl-item { width: 174px; height: 174px; }
+      .vinyl-disc { width: 158px; height: 158px; }
     }
   </style>
 </head>
 <body>
-  <!-- Real-World White Architectural Arched Gallery + Real Paint Puddles Canvas -->
+  <!-- Real-World White Architectural Arched Gallery Canvas -->
   <canvas id="galleryCanvas" aria-hidden="true"></canvas>
+
+  <!-- Native Vertical Browser Scroll Track (600vh -> smooth natural walking along 5 gallery stops) -->
+  <div class="scroll-track" id="scrollTrack" aria-hidden="true"></div>
 
   <input type="file" id="avatarInput" accept="image/*" hidden />
   <input type="file" id="jsonImportInput" accept="application/json,.json" hidden />
 
   <!-- Minimal Clean Header -->
   <header class="top-bar">
-    <a class="top-brand" href="#stop-1" data-editable="brand" contenteditable="false">白境手记</a>
+    <button class="top-brand" id="brandTopBtn" data-editable="brand" contenteditable="false" type="button">白境手记</button>
     <div class="top-actions">
       <button class="pill-btn solid" id="btnNewPost">写文章</button>
       <button class="pill-btn" id="btnEditMode">编辑</button>
     </div>
   </header>
 
-  <!-- Quiet Section Dots (Click to scroll smoothly to any object) -->
-  <nav class="scroll-dots" id="scrollDots" aria-label="浏览进度">
-    <button class="scroll-dot active" data-target="#stop-1" title="玻璃展碑"></button>
-    <button class="scroll-dot" data-target="#stop-2" title="透明拼图"></button>
-    <button class="scroll-dot" data-target="#stop-3" title="玻璃画架"></button>
-    <button class="scroll-dot" data-target="#stop-4" title="透明黑胶文章"></button>
-    <button class="scroll-dot" data-target="#stop-5" title="玻璃便签夹"></button>
+  <!-- Quiet Gallery Stop Dots -->
+  <nav class="scroll-dots" id="scrollDots" aria-label="长廊位置">
+    <button class="scroll-dot active" data-stop-idx="0" title="玻璃展碑"></button>
+    <button class="scroll-dot" data-stop-idx="1" title="透明拼图"></button>
+    <button class="scroll-dot" data-stop-idx="2" title="玻璃画架"></button>
+    <button class="scroll-dot" data-stop-idx="3" title="透明黑胶文章"></button>
+    <button class="scroll-dot" data-stop-idx="4" title="玻璃便签夹"></button>
   </nav>
 
   <!-- ============================================================
-       NATURAL CONTINUOUS VERTICAL SCROLL DOCUMENT
+       SYNCHRONIZED 3D CORRIDOR STAGE
+       Scroll down: current object moves aside -> distant next object approaches along Z!
        ============================================================ -->
-  <main class="gallery-flow">
+  <main class="corridor-stage" id="corridorStage">
 
-    <!-- STOP 1: 博物馆透明玻璃立碑 (Museum Acrylic Plaque) -->
-    <section class="gallery-stop" id="stop-1" data-stop="0">
-      <div class="stop-stage">
-        <div class="plaque-wrap elastic-obj" data-elastic="1">
-          <div class="plaque-slab">
-            <div class="glass-sheen"></div>
-            <h1 class="plaque-title" data-editable="heroTitle" contenteditable="false">白境与流动的光</h1>
-            <p class="plaque-sub" data-editable="heroSub" contenteditable="false">在纯白拱廊里，收藏几件会呼吸的数字器物与文字。</p>
-            <div class="plaque-author">
-              <div class="avatar-coin" id="authorAvatar" title="编辑模式下点击更换头像">林</div>
-              <span style="font-size:14px;font-weight:600;" data-editable="authorName" contenteditable="false">林屿</span>
+    <!-- STOP 0: 博物馆透明玻璃立碑 -->
+    <section class="corridor-stop" data-stop="0">
+      <div class="plaque-wrap elastic-obj" data-elastic="1">
+        <div class="plaque-slab">
+          <div class="glass-sheen"></div>
+          <h1 class="plaque-title" data-editable="heroTitle" contenteditable="false">白境与流动的光</h1>
+          <p class="plaque-sub" data-editable="heroSub" contenteditable="false">在纯白拱廊里，收藏几件会呼吸的数字器物与文字。</p>
+          <div class="plaque-author">
+            <div class="avatar-coin" id="authorAvatar" title="编辑模式下点击更换头像">林</div>
+            <span style="font-size:14px;font-weight:600;" data-editable="authorName" contenteditable="false">林屿</span>
+          </div>
+        </div>
+        <div class="plaque-base" aria-hidden="true"></div>
+      </div>
+
+      <div class="scroll-hint-line" aria-hidden="true">
+        <span>向下滑动 · 步入拱廊</span>
+        <span class="scroll-hint-stem"></span>
+      </div>
+    </section>
+
+    <!-- STOP 1: 实体透明咬合拼图板 -->
+    <section class="corridor-stop" data-stop="1">
+      <div class="jigsaw-object-wrap">
+        <div class="jigsaw-board" id="jigsawBoard"></div>
+        <div class="object-controls">
+          <button class="pill-btn sm" id="btnScatter">打散拼图</button>
+          <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 2: 极简画架上的透明玻璃画布 + 真实颜料泼洒环节 -->
+    <section class="corridor-stop" data-stop="2">
+      <div class="easel-assembly elastic-obj" data-elastic="1">
+        <div class="easel-top-peg" aria-hidden="true"></div>
+        <div class="easel-canvas-frame">
+          <canvas id="easelPaintCanvas" width="640" height="380" aria-hidden="true"></canvas>
+          <div class="glass-sheen"></div>
+          <blockquote class="easel-quote" data-editable="easelQuote" contenteditable="false">留白负责秩序，那一摊落下的颜料负责表达情绪。</blockquote>
+        </div>
+        <div class="easel-ledge" aria-hidden="true"></div>
+        <div class="easel-legs" aria-hidden="true"></div>
+
+        <div class="object-controls" style="margin-top:14px;">
+          <button class="pill-btn sm solid" id="btnSplashEasel">泼一摊新颜料</button>
+          <button class="pill-btn sm" id="btnClearEasel">擦净画布</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 3: 实体透明黑胶唱片架 / 拍立得相纸 -->
+    <section class="corridor-stop" data-stop="3">
+      <div class="records-section">
+        <div class="object-controls">
+          <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
+          <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
+          <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
+        </div>
+        <div id="recordsMount" style="width:100%;"></div>
+      </div>
+    </section>
+
+    <!-- STOP 4: 金属夹透明玻璃便签板 -->
+    <section class="corridor-stop" data-stop="4">
+      <div class="clipboard-obj elastic-obj" data-elastic="1">
+        <div class="clipboard-metal-clip" aria-hidden="true"></div>
+        <div class="clipboard-board">
+          <div class="glass-sheen"></div>
+          <div class="memo-list" id="memoList"></div>
+          <form class="memo-form" id="memoForm">
+            <input class="clean-input" id="memoInput" type="text" placeholder="夹进一张新便签..." maxlength="60" />
+            <button class="pill-btn solid sm" type="submit">夹上</button>
+          </form>
+          <div class="clipboard-footer">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="pill-btn sm" id="btnExportJson">导出备份</button>
+              <button class="pill-btn sm" id="btnImportJson">导入备份</button>
+              <button class="pill-btn sm danger" id="btnResetDemo">重置</button>
             </div>
-          </div>
-          <div class="plaque-base" aria-hidden="true"></div>
-        </div>
-
-        <div class="scroll-hint-line" aria-hidden="true">
-          <span>向下滚动</span>
-          <span class="scroll-hint-stem"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- STOP 2: 实体透明咬合拼图板 (Physical Interlocking Curved-Tab Jigsaw) -->
-    <section class="gallery-stop" id="stop-2" data-stop="1">
-      <div class="stop-stage">
-        <div class="jigsaw-object-wrap">
-          <div class="jigsaw-board" id="jigsawBoard"></div>
-          <div class="object-controls">
-            <button class="pill-btn sm" id="btnScatter">打散拼图</button>
-            <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STOP 3: 极简画架上的透明玻璃画布 + 真实颜料泼洒 (Glass Canvas on Easel) -->
-    <section class="gallery-stop" id="stop-3" data-stop="2">
-      <div class="stop-stage">
-        <div class="easel-assembly elastic-obj" data-elastic="1">
-          <div class="easel-top-peg" aria-hidden="true"></div>
-          <div class="easel-canvas-frame">
-            <canvas id="easelPaintCanvas" width="640" height="380" aria-hidden="true"></canvas>
-            <div class="glass-sheen"></div>
-            <blockquote class="easel-quote" data-editable="easelQuote" contenteditable="false">留白负责秩序，那一摊落下的颜料负责表达情绪。</blockquote>
-          </div>
-          <div class="easel-ledge" aria-hidden="true"></div>
-          <div class="easel-legs" aria-hidden="true"></div>
-
-          <div class="object-controls" style="margin-top:16px;">
-            <button class="pill-btn sm solid" id="btnSplashEasel">泼一摊新颜料</button>
-            <button class="pill-btn sm" id="btnClearEasel">擦净画布</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STOP 4: 实体透明黑胶唱片架 / 拍立得相纸 (Vinyl Sleeves & Polaroid Prints as Blog Posts) -->
-    <section class="gallery-stop" id="stop-4" data-stop="3">
-      <div class="stop-stage">
-        <div class="records-section">
-          <div class="object-controls">
-            <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
-            <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
-            <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
-          </div>
-          <div id="recordsMount" style="width:100%;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STOP 5: 金属夹透明玻璃便签板 (Glass Clipboard for Quick Memos & Backup) -->
-    <section class="gallery-stop" id="stop-5" data-stop="4">
-      <div class="stop-stage">
-        <div class="clipboard-obj elastic-obj" data-elastic="1">
-          <div class="clipboard-metal-clip" aria-hidden="true"></div>
-          <div class="clipboard-board">
-            <div class="glass-sheen"></div>
-            <div class="memo-list" id="memoList"></div>
-            <form class="memo-form" id="memoForm">
-              <input class="clean-input" id="memoInput" type="text" placeholder="夹进一张新便签..." maxlength="60" />
-              <button class="pill-btn solid sm" type="submit">夹上</button>
-            </form>
-            <div class="clipboard-footer">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="pill-btn sm" id="btnExportJson">导出备份</button>
-                <button class="pill-btn sm" id="btnImportJson">导入备份</button>
-                <button class="pill-btn sm danger" id="btnResetDemo">重置</button>
-              </div>
-              <a class="pill-btn sm" href="#stop-1" style="text-decoration:none;">回到入口 ↑</a>
-            </div>
+            <button class="pill-btn sm" id="btnBackToStart" type="button">回到入口 ↑</button>
           </div>
         </div>
       </div>
@@ -1180,8 +1167,9 @@
     /* ============================================================
        1. STATE & STORAGE
        ============================================================ */
-    const STORAGE_KEY = 'white_gallery_blog_v3';
+    const STORAGE_KEY = 'white_gallery_blog_v4';
     const PIGMENTS = ['#e23d28', '#1a4fff', '#eab000', '#0b966b', '#181c24'];
+    const STOP_Z_STEP = 760; // Physical Z-distance between consecutive artworks in the gallery!
 
     const DEFAULT_STATE = {
       profile: {
@@ -1202,19 +1190,19 @@
         { word: '留白', sub: '空间信仰' }
       ],
       memos: [
-        { id: 'm1', text: '把文章装进透明黑胶唱片套里，悬停就滑出唱片。', color: '#e23d28' },
-        { id: 'm2', text: '白色的拱门走廊比方格网更有真实的建筑呼吸感。', color: '#1a4fff' },
-        { id: 'm3', text: '点击页面空白处，也能在白墙上泼下一摊颜料。', color: '#0b966b' }
+        { id: 'm1', text: '向下滑动时，眼前器物侧移让道，远处的下一件作品迎面走来。', color: '#e23d28' },
+        { id: 'm2', text: '把文章装进透明黑胶唱片套里，悬停便会滑出透明唱片。', color: '#1a4fff' },
+        { id: 'm3', text: '颜料只在步入画架展区、拼图归位或发布文章时落墨绽放。', color: '#0b966b' }
       ],
       posts: [
         {
           id: 'p-arch',
-          title: '当网页变成一座纯白拱廊美术馆',
+          title: '当网页变成一座可以走进去的纯白拱廊',
           date: '2026-12-20',
           color: '#e23d28',
-          content: `## 告别方格网，走进真实的建筑空间
+          content: `## 走在连绵拱门之间
 
-相比生硬的科幻网格，连绵递进的**拱门柱廊**自带光线与节奏感。当你自然上下滚动页面，视线沿着极细的黑色透视线穿过一道道白色拱门，空间本身便成了作品的画框。
+当你自然向下滚动页面，眼前这一件作品会优雅地退让到走廊一侧，原本伫立在远景中的下一件器物便顺着透视长廊缓缓靠近，直到停在你面前。
 
 > 好的空间不争抢视线，只安静托住你放进去的东西。`
         },
@@ -1229,12 +1217,12 @@
         },
         {
           id: 'p-splatter',
-          title: '一摊真实的颜料是如何落在数字白纸上的',
+          title: '克制而有仪式感的颜料泼洒环节',
           date: '2026-12-05',
           color: '#eab000',
-          content: `## 有机边缘、飞溅触须与湿润高光
+          content: `## 颜料应当落在恰当的时刻
 
-真实的颜料泼洒从来不是规则几何图形，而是带有不规则液面张力、向外甩出的细长液滴以及周围散落的细密雾点。将这些图案预渲染为离屏位图后，在 60FPS 滚动中依然轻盈如羽。`
+真实的颜料泼洒带有不规则液面张力、向外甩出的飞溅触须与细密喷雾微点。它不该在用户随意点击时遮挡视线，而应该在步入画架展区、磁吸拼合拼图或发布新文章的瞬间，安静而热烈地绽放一次。`
         }
       ]
     };
@@ -1257,9 +1245,14 @@
 
     let state = loadState();
     let editMode = false;
-    let recordViewMode = 'vinyl'; // 'vinyl' | 'polaroid'
+    let recordViewMode = 'vinyl';
     let puzzleScattered = false;
     let modalOpen = false;
+
+    const stops = Array.from(document.querySelectorAll('.corridor-stop'));
+    const TOTAL_STOPS = stops.length;
+    const dotBtns = Array.from(document.querySelectorAll('.scroll-dot'));
+    const scrollTrack = document.getElementById('scrollTrack');
 
     function saveState(silent = false) {
       try {
@@ -1270,11 +1263,18 @@
       }
     }
 
+    function scrollToStop(idx) {
+      const clamped = Math.max(0, Math.min(TOTAL_STOPS - 1, idx));
+      const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+      const targetY = (clamped / (TOTAL_STOPS - 1)) * maxScroll;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+
     /* ============================================================
-       2. REAL ORGANIC WET PAINT PUDDLE GENERATOR (Offscreen Stamps -> 0.05ms Draw!)
+       2. REAL ORGANIC WET PAINT PUDDLE GENERATOR (Offscreen Stamps -> 60FPS!)
        ============================================================ */
     function createRealPaintPuddleStamp(color, seed = Math.random() * 999) {
-      const size = 340;
+      const size = 360;
       const off = document.createElement('canvas');
       off.width = size;
       off.height = size;
@@ -1282,7 +1282,6 @@
       const cx = size / 2;
       const cy = size / 2;
 
-      // Deterministic PRNG per stamp
       let s = Math.floor(seed * 1000) || 137;
       const rnd = () => {
         s = (s * 16807) % 2147483647;
@@ -1292,9 +1291,9 @@
       c.save();
       c.fillStyle = color;
 
-      // A. Central viscous organic puddle (32 multi-harmonic irregular lobes)
-      const lobes = 32;
-      const baseR = 48 + rnd() * 14;
+      // Central viscous irregular puddle
+      const lobes = 34;
+      const baseR = 52 + rnd() * 14;
       const f1 = 2 + Math.floor(rnd() * 3);
       const f2 = 5 + Math.floor(rnd() * 4);
       const p1 = rnd() * 6.28, p2 = rnd() * 6.28;
@@ -1305,16 +1304,13 @@
           Math.sin(a * f1 + p1) * 0.22 +
           Math.cos(a * f2 + p2) * 0.14 +
           (rnd() - 0.5) * 0.24;
-        // Occasional thick finger protruding from the main puddle
-        const finger = rnd() > 0.84 ? (0.35 + rnd() * 0.45) : 0;
+        const finger = rnd() > 0.84 ? (0.36 + rnd() * 0.44) : 0;
         const r = baseR * (1 + wobble + finger);
         pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
       }
 
       c.beginPath();
-      const firstMidX = (pts[0][0] + pts[lobes - 1][0]) / 2;
-      const firstMidY = (pts[0][1] + pts[lobes - 1][1]) / 2;
-      c.moveTo(firstMidX, firstMidY);
+      c.moveTo((pts[0][0] + pts[lobes - 1][0]) / 2, (pts[0][1] + pts[lobes - 1][1]) / 2);
       for (let i = 0; i < lobes; i++) {
         const cur = pts[i];
         const nxt = pts[(i + 1) % lobes];
@@ -1323,17 +1319,16 @@
       c.closePath();
       c.fill();
 
-      // B. Explosive radiating whip-streaks / paint tongues with bulbous tear-off tips
-      const streaks = 9 + Math.floor(rnd() * 6);
+      // Radiating whip-streaks & tear-off droplets
+      const streaks = 10 + Math.floor(rnd() * 6);
       for (let i = 0; i < streaks; i++) {
-        const a = (Math.PI * 2 * i) / streaks + (rnd() - 0.5) * 0.5;
-        const len = baseR + 36 + rnd() * 78;
+        const a = (Math.PI * 2 * i) / streaks + (rnd() - 0.5) * 0.48;
+        const len = baseR + 40 + rnd() * 84;
         const wBase = 5 + rnd() * 7;
         const wTip = 2 + rnd() * 4.5;
         const perpX = -Math.sin(a), perpY = Math.cos(a);
-        const startDist = baseR * 0.7;
-        const sx = cx + Math.cos(a) * startDist;
-        const sy = cy + Math.sin(a) * startDist;
+        const sx = cx + Math.cos(a) * (baseR * 0.68);
+        const sy = cy + Math.sin(a) * (baseR * 0.68);
         const ex = cx + Math.cos(a) * len;
         const ey = cy + Math.sin(a) * len;
         const midX = (sx + ex) / 2 + perpX * (rnd() - 0.5) * 14;
@@ -1347,8 +1342,7 @@
         c.closePath();
         c.fill();
 
-        // Tear-off satellite drop just past the whip tip
-        if (rnd() > 0.25) {
+        if (rnd() > 0.22) {
           const dropD = len + 10 + rnd() * 24;
           const dr = 2.2 + rnd() * 5;
           c.beginPath();
@@ -1357,10 +1351,10 @@
         }
       }
 
-      // C. Fine spray mist & micro splatter specks around the puddle
-      for (let i = 0; i < 42; i++) {
+      // Fine aerosol spray mist
+      for (let i = 0; i < 46; i++) {
         const a = rnd() * Math.PI * 2;
-        const d = baseR * 1.05 + rnd() * 112;
+        const d = baseR * 1.05 + rnd() * 118;
         const r = 0.9 + rnd() * 3.2;
         c.globalAlpha = 0.68 + rnd() * 0.32;
         c.beginPath();
@@ -1368,7 +1362,7 @@
         c.fill();
       }
 
-      // D. Subtle wet-acrylic specular sheen inside main puddle
+      // Wet acrylic specular highlight
       c.globalAlpha = 0.24;
       c.fillStyle = '#ffffff';
       c.beginPath();
@@ -1379,11 +1373,26 @@
       return off;
     }
 
-    // Pre-bake 6 hyper-detailed real paint puddle stamps once at startup (~5ms)
-    const paintStamps = PIGMENTS.map((col, idx) => createRealPaintPuddleStamp(col, 41 + idx * 17));
+    // Dedicated stage transition paint puddles (displayed purposefully around the Easel gallery zone!)
+    const easelZoneSplashRed = createRealPaintPuddleStamp('#e23d28', 214);
+    const easelZoneSplashBlue = createRealPaintPuddleStamp('#1a4fff', 527);
+
+    // Brief ritual paint splash triggered ONLY by purposeful milestones (snap puzzle / publish post)
+    const milestoneSplashes = [];
+    function triggerMilestoneSplash(color = '#e23d28') {
+      milestoneSplashes.push({
+        stamp: createRealPaintPuddleStamp(color, Math.random() * 999),
+        x: cw * (0.42 + Math.random() * 0.16),
+        y: ch * (0.44 + Math.random() * 0.12),
+        rot: Math.random() * 6.28,
+        age: 0,
+        duration: 1.25
+      });
+    }
 
     /* ============================================================
-       3. WHITE ARCHITECTURAL ARCHED GALLERY 3D SPACE (Real-World Space!)
+       3. WHITE ARCHITECTURAL ARCHED GALLERY 3D CANVAS
+       Synchronized 1:1 with corridor scrollProgress!
        ============================================================ */
     const canvas = document.getElementById('galleryCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -1405,49 +1414,23 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Persistent real paint puddles living in 3D depth along the gallery walk!
-    const galleryPuddles = [
-      { stamp: paintStamps[0], x: -340, y: 120, z: 320, scale: 1.05, rot: 0.3, bloom: 1 },
-      { stamp: paintStamps[1], x: 380, y: -70, z: 760, scale: 1.15, rot: -0.6, bloom: 1 },
-      { stamp: paintStamps[2], x: -390, y: -110, z: 1220, scale: 0.95, rot: 1.1, bloom: 1 },
-      { stamp: paintStamps[3], x: 350, y: 140, z: 1680, scale: 1.1, rot: 0.2, bloom: 1 },
-      { stamp: paintStamps[4], x: -290, y: 90, z: 2140, scale: 0.9, rot: -0.9, bloom: 1 }
-    ];
+    const cam = { x: 0, y: 0, tx: 0, ty: 0, progress: 0, targetProgress: 0 };
 
-    // Interactive click-to-splash puddles that bloom onto the white gallery!
-    const liveSplashes = [];
-    let splashColorIdx = 0;
-
-    function addInteractiveSplash(screenX, screenY) {
-      const col = PIGMENTS[splashColorIdx++ % PIGMENTS.length];
-      const stamp = createRealPaintPuddleStamp(col, Math.random() * 900);
-      liveSplashes.push({
-        stamp,
-        x: screenX,
-        y: screenY,
-        rot: Math.random() * 6.28,
-        scale: 0.12,
-        targetScale: 0.65 + Math.random() * 0.45,
-        alpha: 0.92
-      });
-      if (liveSplashes.length > 10) liveSplashes.shift();
+    function computeScrollProgress() {
+      const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+      return Math.max(0, Math.min(TOTAL_STOPS - 1, (window.scrollY / maxScroll) * (TOTAL_STOPS - 1)));
     }
 
-    window.addEventListener('pointerdown', (e) => {
-      if (modalOpen) return;
-      if (e.target.closest('.plaque-wrap, .jigsaw-board, .easel-assembly, .vinyl-item, .polaroid-card, .clipboard-obj, .top-bar, .scroll-dots, button, input, textarea, a')) return;
-      addInteractiveSplash(e.clientX, e.clientY);
-    });
+    cam.targetProgress = computeScrollProgress();
+    cam.progress = cam.targetProgress;
 
-    const cam = { x: 0, y: 0, tx: 0, ty: 0, scroll: window.scrollY, targetScroll: window.scrollY };
+    window.addEventListener('scroll', () => {
+      cam.targetProgress = computeScrollProgress();
+    }, { passive: true });
 
     window.addEventListener('pointermove', (e) => {
       cam.tx = (e.clientX / cw - 0.5) * 2;
       cam.ty = (e.clientY / ch - 0.5) * 2;
-    }, { passive: true });
-
-    window.addEventListener('scroll', () => {
-      cam.targetScroll = window.scrollY;
     }, { passive: true });
 
     function p3(x, y, z, cx, cy, fov) {
@@ -1457,55 +1440,50 @@
       return [cx + x * s, cy + y * s, s];
     }
 
-    // Draw a serene white modernist ARCHED GALLERY CORRIDOR (zero boxy ceiling grids!)
     function drawGallerySpace(dt) {
       cam.x += (cam.tx - cam.x) * Math.min(1, dt * 6);
       cam.y += (cam.ty - cam.y) * Math.min(1, dt * 6);
-      cam.scroll += (cam.targetScroll - cam.scroll) * Math.min(1, dt * 10);
+      cam.progress += (cam.targetProgress - cam.progress) * Math.min(1, dt * 11);
 
-      // Pure white gallery paper background
+      // Pure white gallery background
       ctx.fillStyle = '#fcfcfd';
       ctx.fillRect(0, 0, cw, ch);
 
-      const fov = Math.min(cw, ch) * 0.78 + 200;
-      const cx = cw * 0.5 - cam.x * 75;
-      const cy = ch * 0.49 - cam.y * 45;
+      const fov = Math.min(cw, ch) * 0.78 + 210;
+      const cx = cw * 0.5 - cam.x * 70;
+      const cy = ch * 0.49 - cam.y * 42;
 
-      // Real architectural corridor proportions: tall gallery walls + semicircular Roman/modernist arches
       const corridorHalfW = Math.max(480, cw * 0.44);
       const floorY = Math.max(255, ch * 0.40);
-      const springY = -Math.max(70, ch * 0.11); // Where the vertical columns meet the curved arch!
+      const springY = -Math.max(70, ch * 0.11);
       const archRadius = corridorHalfW;
 
-      const archSpacing = 360;
-      const maxZ = 2520;
-      const zTravel = cam.scroll * 0.62;
+      const archSpacing = 380; // Exactly 2 arches per gallery stop (2 * 380 = 760 = STOP_Z_STEP!)
+      const maxZ = 2660;
+      const zTravel = cam.progress * STOP_Z_STEP;
       const zOffset = ((zTravel % archSpacing) + archSpacing) % archSpacing;
 
-      // 1. Subtle architectural perspective guidelines (floor baseboard + arch spring cornice lines only)
+      // 1. Subtle architectural perspective guidelines (floor edges, arch cornice & center walkway seam)
       ctx.beginPath();
-      const nearFloorL = p3(-corridorHalfW - cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
-      const farFloorL  = p3(-corridorHalfW - cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
-      const nearFloorR = p3( corridorHalfW - cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
-      const farFloorR  = p3( corridorHalfW - cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
-      const nearCornL  = p3(-corridorHalfW - cam.x * 40, springY - cam.y * 25, -80, cx, cy, fov);
-      const farCornL   = p3(-corridorHalfW - cam.x * 40, springY - cam.y * 25, maxZ, cx, cy, fov);
-      const nearCornR  = p3( corridorHalfW - cam.x * 40, springY - cam.y * 25, -80, cx, cy, fov);
-      const farCornR   = p3( corridorHalfW - cam.x * 40, springY - cam.y * 25, maxZ, cx, cy, fov);
-      // Center gallery walkway line on floor (architectural stone seam)
-      const nearCenter = p3(-cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
-      const farCenter  = p3(-cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
-
-      if (nearFloorL && farFloorL) { ctx.moveTo(nearFloorL[0], nearFloorL[1]); ctx.lineTo(farFloorL[0], farFloorL[1]); }
-      if (nearFloorR && farFloorR) { ctx.moveTo(nearFloorR[0], nearFloorR[1]); ctx.lineTo(farFloorR[0], farFloorR[1]); }
-      if (nearCornL && farCornL)   { ctx.moveTo(nearCornL[0], nearCornL[1]);   ctx.lineTo(farCornL[0], farCornL[1]); }
-      if (nearCornR && farCornR)   { ctx.moveTo(nearCornR[0], nearCornR[1]);   ctx.lineTo(farCornR[0], farCornR[1]); }
-      if (nearCenter && farCenter) { ctx.moveTo(nearCenter[0], nearCenter[1]); ctx.lineTo(farCenter[0], farCenter[1]); }
+      const ox = -cam.x * 38;
+      const oy = -cam.y * 24;
+      const pairs = [
+        [[-corridorHalfW + ox, floorY + oy, -80], [-corridorHalfW + ox, floorY + oy, maxZ]],
+        [[ corridorHalfW + ox, floorY + oy, -80], [ corridorHalfW + ox, floorY + oy, maxZ]],
+        [[-corridorHalfW + ox, springY + oy, -80], [-corridorHalfW + ox, springY + oy, maxZ]],
+        [[ corridorHalfW + ox, springY + oy, -80], [ corridorHalfW + ox, springY + oy, maxZ]],
+        [[ox, floorY + oy, -80], [ox, floorY + oy, maxZ]]
+      ];
+      for (let i = 0; i < pairs.length; i++) {
+        const a = p3(pairs[i][0][0], pairs[i][0][1], pairs[i][0][2], cx, cy, fov);
+        const b = p3(pairs[i][1][0], pairs[i][1][1], pairs[i][1][2], cx, cy, fov);
+        if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+      }
       ctx.strokeStyle = 'rgba(20, 23, 29, 0.13)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // 2. Receding Modernist Archways & Gallery Columns (Batched into 2 crisp black ink buckets)
+      // 2. Receding Modernist Archways & Columns (Batched into 2 crisp black ink paths)
       const nearArches = new Path2D();
       const farArches = new Path2D();
 
@@ -1516,26 +1494,20 @@
         if (depth < 0.06) continue;
 
         const target = depth > 0.42 ? nearArches : farArches;
-        const ox = -cam.x * 40;
-        const oy = -cam.y * 25;
-
         const bL = p3(-corridorHalfW + ox, floorY + oy, z, cx, cy, fov);
         const sL = p3(-corridorHalfW + ox, springY + oy, z, cx, cy, fov);
         const sR = p3( corridorHalfW + ox, springY + oy, z, cx, cy, fov);
         const bR = p3( corridorHalfW + ox, floorY + oy, z, cx, cy, fov);
         const archCenter = p3(ox, springY + oy, z, cx, cy, fov);
-
         if (!bL || !sL || !sR || !bR || !archCenter) continue;
 
         const rScreen = archRadius * archCenter[2];
 
-        // Outer architectural arch: left column -> curved vault -> right column
         target.moveTo(bL[0], bL[1]);
         target.lineTo(sL[0], sL[1]);
         target.arc(archCenter[0], archCenter[1], rScreen, Math.PI, 0, false);
         target.lineTo(bR[0], bR[1]);
 
-        // Subtle inner arch molding thickness (gives authentic sculptural depth!)
         const innerR = rScreen * 0.92;
         if (innerR > 18) {
           target.moveTo(archCenter[0] - innerR, bL[1]);
@@ -1544,7 +1516,6 @@
           target.lineTo(archCenter[0] + innerR, bR[1]);
         }
 
-        // Clean architectural floor stone divider line between columns
         target.moveTo(bL[0], bL[1]);
         target.lineTo(bR[0], bR[1]);
       }
@@ -1555,8 +1526,8 @@
       ctx.strokeStyle = 'rgba(20, 23, 29, 0.22)';
       ctx.stroke(nearArches);
 
-      // 3. Distant Architectural Oculus Window at Vanishing End of the Gallery
-      const farEnd = p3(-cam.x * 40, springY * 0.25 - cam.y * 25, maxZ * 0.95, cx, cy, fov);
+      // 3. Distant Circular Oculus Window at Far End of Gallery
+      const farEnd = p3(ox, springY * 0.25 + oy, maxZ * 0.94, cx, cy, fov);
       if (farEnd) {
         const endR = Math.max(16, 120 * farEnd[2]);
         ctx.beginPath();
@@ -1566,103 +1537,137 @@
         ctx.stroke();
       }
 
-      // 4. Real Wet Paint Puddles splashed onto the Gallery Walls/Floor in 3D parallax!
-      for (let i = 0; i < galleryPuddles.length; i++) {
-        const gp = galleryPuddles[i];
-        let pz = (gp.z - zTravel) % 2300;
-        if (pz < 40) pz += 2300;
-        const projPt = p3(gp.x - cam.x * 55, gp.y - cam.y * 35, pz, cx, cy, fov);
-        if (!projPt) continue;
-        const alpha = Math.max(0, Math.min(0.82, (1 - pz / 2300) * 1.1));
-        if (alpha < 0.04) continue;
-        const drawSz = 310 * gp.scale * projPt[2];
+      // 4. STAGE-BOUND PAINT SPLATTER (环节一：从拼图步入画架展区时的过渡泼墨)
+      // Anchored specifically to Stop 2 (Easel Zone, progress ~ 1.35..2.55) so it blooms organically
+      // across the gallery arch as you walk into the Easel exhibit, never cluttering other stops!
+      const easelDist = Math.abs(cam.progress - 2.0);
+      if (easelDist < 0.92) {
+        const strength = Math.max(0, 1 - easelDist / 0.92);
+        const bloom = 1 - Math.pow(1 - strength, 2.6);
+        const zDelta = (2.0 - cam.progress) * STOP_Z_STEP;
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(projPt[0], projPt[1]);
-        ctx.rotate(gp.rot);
-        ctx.drawImage(gp.stamp, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
-        ctx.restore();
+        const leftWall = p3(-360 + ox, -55 + oy, Math.max(40, 120 + zDelta), cx, cy, fov);
+        const rightWall = p3(380 + ox, 85 + oy, Math.max(40, 160 + zDelta), cx, cy, fov);
+
+        if (leftWall) {
+          const sz = 430 * bloom * leftWall[2];
+          ctx.save();
+          ctx.globalAlpha = 0.78 * bloom;
+          ctx.translate(leftWall[0], leftWall[1]);
+          ctx.rotate(-0.25 + (1 - bloom) * 0.4);
+          ctx.drawImage(easelZoneSplashRed, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+        }
+        if (rightWall) {
+          const sz = 410 * bloom * rightWall[2];
+          ctx.save();
+          ctx.globalAlpha = 0.72 * bloom;
+          ctx.translate(rightWall[0], rightWall[1]);
+          ctx.rotate(0.45 - (1 - bloom) * 0.35);
+          ctx.drawImage(easelZoneSplashBlue, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+        }
       }
 
-      // 5. User-Clicked Interactive Paint Puddles blooming smoothly!
-      for (let i = 0; i < liveSplashes.length; i++) {
-        const ls = liveSplashes[i];
-        ls.scale += (ls.targetScale - ls.scale) * Math.min(1, dt * 11);
-        const drawSz = 260 * ls.scale;
+      // 5. MILESTONE PAINT SPLATTER (环节二：拼图磁吸 / 发布文章时的短暂落墨仪式，自动淡出不遮挡阅读)
+      for (let i = milestoneSplashes.length - 1; i >= 0; i--) {
+        const ms = milestoneSplashes[i];
+        ms.age += dt;
+        const t = ms.age / ms.duration;
+        if (t >= 1) {
+          milestoneSplashes.splice(i, 1);
+          continue;
+        }
+        const grow = 1 - Math.pow(1 - Math.min(1, t * 3.2), 3);
+        const fade = t < 0.45 ? 1 : (1 - (t - 0.45) / 0.55);
+        const sz = 420 * (0.28 + 0.72 * grow);
         ctx.save();
-        ctx.globalAlpha = ls.alpha;
-        ctx.translate(ls.x, ls.y);
-        ctx.rotate(ls.rot);
-        ctx.drawImage(ls.stamp, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
+        ctx.globalAlpha = Math.max(0, 0.72 * fade);
+        ctx.translate(ms.x, ms.y);
+        ctx.rotate(ms.rot);
+        ctx.drawImage(ms.stamp, -sz / 2, -sz / 2, sz, sz);
         ctx.restore();
       }
     }
 
     /* ============================================================
-       4. CONTINUOUS SCROLL-DRIVEN 3D DEPTH EMERGENCE (Native Window Scroll!)
+       4. 3D WALK-THROUGH CORRIDOR CHOREOGRAPHY
+       Scroll down -> Current object smoothly moves aside to Left/Right,
+       revealing the NEXT object waiting down the arched hallway,
+       and continuing to scroll walks straight up to it!
        ============================================================ */
-    const stops = Array.from(document.querySelectorAll('.gallery-stop'));
-    const stopStages = stops.map((s) => s.querySelector('.stop-stage'));
-    const dotBtns = Array.from(document.querySelectorAll('.scroll-dot'));
+    function updateCorridorObjects() {
+      const p = cam.progress;
+      const activeIdx = Math.round(p);
 
-    function updateScroll3D() {
-      const vh = window.innerHeight || 800;
-      const scrollY = cam.scroll;
-      let closestIdx = 0;
-      let closestDist = Infinity;
+      for (let i = 0; i < TOTAL_STOPS; i++) {
+        const el = stops[i];
+        // dist = 0: right in front of viewer
+        // dist > 0: waiting ahead down the 3D corridor
+        // dist < 0: scrolled past -> moves aside to Left/Right of the walkway!
+        const dist = i - p;
 
-      for (let i = 0; i < stops.length; i++) {
-        const stopTop = stops[i].offsetTop;
-        // rel = 0 when section is dead center in viewport; +1 when below (approaching from deep Z); -1 when scrolled past above
-        const rel = (stopTop - scrollY) / vh;
-        const absRel = Math.abs(rel);
-
-        if (absRel < closestDist) {
-          closestDist = absRel;
-          closestIdx = i;
-        }
-
-        const stage = stopStages[i];
-        // Skip heavy style writes for sections far offscreen
-        if (absRel > 1.55) {
-          if (stage.style.opacity !== '0') stage.style.opacity = '0';
+        // Hide stops far behind or too far down the corridor
+        if (dist < -0.95 || dist > 2.05) {
+          el.classList.remove('in-view', 'is-front');
           continue;
         }
 
-        // Approaching from below -> emerges smoothly OUT of deep Z-space of the white arched gallery!
-        // Leaving upward -> gently glides past camera along +Z!
-        let tz = 0, rx = 0, sc = 1, op = 1;
-        if (rel > 0) {
-          const t = Math.min(1, rel);
-          tz = -t * t * 620;
-          rx = t * 14;
-          sc = 1 - t * 0.28;
-          op = Math.max(0, 1 - t * 1.15);
+        el.classList.add('in-view');
+        const isFront = Math.abs(dist) < 0.24;
+        el.classList.toggle('is-front', isFront);
+
+        let tx = 0, ty = 0, tz = 0, ry = 0, rx = 0, sc = 1, op = 1;
+        // Subtle parallax shift matching camera mouse sway
+        const swayX = -cam.x * (16 / (1 + Math.max(0, dist)));
+        const swayY = -cam.y * (10 / (1 + Math.max(0, dist)));
+
+        if (dist >= 0) {
+          // OBJECT IS AHEAD IN THE ARCHED CORRIDOR — clearly visible at a distance, walking closer as you scroll!
+          tz = -dist * STOP_Z_STEP;
+          // Gentle corridor stagger so the distant object peeks naturally past the current artwork
+          const peekSide = (i % 2 === 0 ? -1 : 1);
+          tx = peekSide * Math.sin(Math.min(1, dist) * Math.PI * 0.5) * 44 + swayX;
+          ty = -dist * 16 + swayY;
+          sc = 1 / (1 + dist * 0.42);
+          rx = dist * 3.5;
+          // At dist=1 (next node down the hall), opacity is ~0.58 so you clearly see it waiting in the distance!
+          op = dist <= 1.0
+            ? (1 - dist * 0.42)
+            : Math.max(0, 0.58 - (dist - 1.0) * 0.62);
+          el.style.zIndex = String(30 - Math.round(dist * 10));
         } else {
-          const t = Math.min(1, -rel);
-          tz = t * t * 240;
-          rx = -t * 9;
-          sc = 1 + t * 0.1;
-          op = Math.max(0, 1 - t * 1.25);
+          // CURRENT OBJECT BEING SCROLLED PAST — glides smoothly aside to Left or Right to open the hallway!
+          const leave = Math.min(1, -dist * 1.48);
+          const ease = 1 - Math.pow(1 - leave, 2.3);
+          const side = (i % 2 === 0 ? -1 : 1); // Stop 0 -> Left, Stop 1 -> Right, Stop 2 -> Left, Stop 3 -> Right
+          tx = side * ease * (cw * 0.58 + 130) + swayX;
+          ty = ease * 18 + swayY;
+          tz = ease * 180;
+          ry = -side * ease * 26;
+          sc = 1 + ease * 0.04;
+          op = Math.max(0, 1 - Math.pow(leave, 1.7) * 1.15);
+          el.style.zIndex = '35';
         }
 
-        stage.style.transform = `translate3d(0, 0, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-        stage.style.opacity = op.toFixed(3);
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        el.style.opacity = op.toFixed(3);
       }
 
-      dotBtns.forEach((b, i) => b.classList.toggle('active', i === closestIdx));
+      dotBtns.forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
     }
 
     dotBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = document.querySelector(btn.dataset.target);
-        target?.scrollIntoView({ behavior: 'smooth' });
-      });
+      btn.addEventListener('click', () => scrollToStop(parseInt(btn.dataset.stopIdx, 10)));
     });
+    document.getElementById('brandTopBtn').addEventListener('click', (e) => {
+      if (editMode) return;
+      scrollToStop(0);
+    });
+    document.getElementById('btnBackToStart').addEventListener('click', () => scrollToStop(0));
 
     /* ============================================================
-       5. LIGHTWEIGHT ELASTIC 3D SPRING PHYSICS ON REAL-WORLD OBJECTS
+       5. LIGHTWEIGHT ELASTIC 3D SPRING PHYSICS ON FRONT OBJECTS
        ============================================================ */
     const elasticObjects = new Map();
 
@@ -1692,8 +1697,8 @@
           const py = (e.clientY - r.top) / r.height;
           el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
           el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-          this.try = (px - 0.5) * 12;
-          this.trx = -(py - 0.5) * 10;
+          this.try = (px - 0.5) * 11;
+          this.trx = -(py - 0.5) * 9;
           this.dirty = true;
         });
         el.addEventListener('pointerdown', (e) => {
@@ -1703,15 +1708,14 @@
           this.vsx += 0.3; this.vsy -= 0.3;
           this.dirty = true;
         });
-        const release = () => {
+        window.addEventListener('pointerup', () => {
           if (this.tsx !== 1 || this.tsy !== 1) {
             this.ttz = 12;
             this.tsx = 1; this.tsy = 1;
             this.vsx -= 0.32; this.vsy += 0.36;
             this.dirty = true;
           }
-        };
-        window.addEventListener('pointerup', release);
+        });
         el.addEventListener('pointerleave', () => {
           this.rect = null;
           this.trx = 0; this.try = 0; this.ttz = 0; this.tsx = 1; this.tsy = 1;
@@ -1743,36 +1747,29 @@
     });
 
     /* ============================================================
-       6. OBJECT 2: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW (SVG Cut Paths!)
+       6. STOP 1: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW
        ============================================================ */
-    // Exact mathematically interlocking 3x2 jigsaw piece SVG paths in a 600x380 board
     const JIGSAW_PATHS = [
-      // Top-Left (0,0 -> 200,190): right tab OUT, bottom socket IN
       {
         d: 'M 24 0 H 200 V 66 C 200 66 232 58 232 95 C 232 132 200 124 200 124 V 190 H 128 C 128 190 136 160 100 160 C 64 160 72 190 72 190 H 0 V 24 Q 0 0 24 0 Z',
         lx: 16.5, ly: 24
       },
-      // Top-Mid (200,0 -> 400,190): left socket IN, right socket IN, bottom tab OUT
       {
         d: 'M 200 0 H 400 V 66 C 400 66 368 58 368 95 C 368 132 400 124 400 124 V 190 H 328 C 328 190 336 220 300 220 C 264 220 272 190 272 190 H 200 V 124 C 200 124 232 132 232 95 C 232 58 200 66 200 66 Z',
         lx: 50, ly: 24
       },
-      // Top-Right (400,0 -> 600,190): left tab OUT, bottom socket IN
       {
         d: 'M 400 0 H 576 Q 600 0 600 24 V 190 H 528 C 528 190 536 160 500 160 C 464 160 472 190 472 190 H 400 V 124 C 400 124 368 132 368 95 C 368 58 400 66 400 66 Z',
         lx: 83.5, ly: 24
       },
-      // Bottom-Left (0,190 -> 200,380): top tab OUT, right socket IN
       {
         d: 'M 0 190 H 72 C 72 190 64 160 100 160 C 136 160 128 190 128 190 H 200 V 256 C 200 256 168 248 168 285 C 168 322 200 314 200 314 V 380 H 24 Q 0 380 0 356 Z',
         lx: 16.5, ly: 76
       },
-      // Bottom-Mid (200,190 -> 400,380): top socket IN, left tab OUT, right tab OUT
       {
         d: 'M 200 190 H 272 C 272 190 264 220 300 220 C 336 220 328 190 328 190 H 400 V 256 C 400 256 432 248 432 285 C 432 322 400 314 400 314 V 380 H 200 V 314 C 200 314 168 322 168 285 C 168 248 200 256 200 256 Z',
         lx: 50, ly: 76
       },
-      // Bottom-Right (400,190 -> 600,380): top tab OUT, left socket IN
       {
         d: 'M 400 190 H 472 C 472 190 464 160 500 160 C 536 160 528 190 528 190 H 600 V 356 Q 600 380 576 380 H 400 V 314 C 400 314 432 322 432 285 C 432 248 400 256 400 256 Z',
         lx: 83.5, ly: 76
@@ -1787,7 +1784,7 @@
           <div class="jigsaw-svg-piece" data-pidx="${i}">
             <svg viewBox="0 0 600 380">
               <path class="jigsaw-hit" d="${geom.d}"
-                    fill="rgba(255, 255, 255, 0.72)"
+                    fill="rgba(255, 255, 255, 0.74)"
                     stroke="rgba(20, 23, 29, 0.22)"
                     stroke-width="1.6" />
             </svg>
@@ -1799,7 +1796,7 @@
         `;
       }).join('');
 
-      board.querySelectorAll('.jigsaw-svg-piece').forEach((piece, i) => {
+      board.querySelectorAll('.jigsaw-svg-piece').forEach((piece) => {
         piece.addEventListener('click', (e) => {
           if (editMode && e.target.closest('[contenteditable="true"]')) return;
           if (puzzleScattered) {
@@ -1831,23 +1828,23 @@
     });
 
     document.getElementById('btnSnap').addEventListener('click', () => {
+      const wasScattered = puzzleScattered;
       puzzleScattered = false;
       document.querySelectorAll('.jigsaw-svg-piece').forEach((el) => {
         el.style.transform = 'translate3d(0,0,0) rotateZ(0deg)';
       });
+      if (wasScattered) triggerMilestoneSplash('#1a4fff');
     });
 
     /* ============================================================
-       7. OBJECT 3: REAL PAINT PUDDLE ON GLASS EASEL CANVAS
+       7. STOP 2: REAL WET PAINT PUDDLE ON GLASS EASEL CANVAS
        ============================================================ */
     const easelCanvas = document.getElementById('easelPaintCanvas');
     const eCtx = easelCanvas.getContext('2d');
-    let easelSplashes = [];
 
     function paintEaselPuddle(clearFirst = false) {
       if (clearFirst) {
         eCtx.clearRect(0, 0, easelCanvas.width, easelCanvas.height);
-        easelSplashes = [];
         return;
       }
       const col = PIGMENTS[Math.floor(Math.random() * 4)];
@@ -1857,7 +1854,6 @@
       const sz = 230 + Math.random() * 110;
       const rot = Math.random() * 6.28;
 
-      // Animate quick organic splash bloom onto the glass canvas
       const start = performance.now();
       const baseSnap = eCtx.getImageData(0, 0, easelCanvas.width, easelCanvas.height);
       function animSplash(now) {
@@ -1876,7 +1872,6 @@
       requestAnimationFrame(animSplash);
     }
 
-    // Seed initial two tasteful real paint puddles on the easel glass
     function initEaselArt() {
       eCtx.clearRect(0, 0, easelCanvas.width, easelCanvas.height);
       const s1 = createRealPaintPuddleStamp('#e23d28', 112);
@@ -1893,7 +1888,7 @@
     document.getElementById('btnClearEasel').addEventListener('click', () => paintEaselPuddle(true));
 
     /* ============================================================
-       8. OBJECT 4: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS
+       8. STOP 3: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS
        ============================================================ */
     function renderRecords() {
       const mount = document.getElementById('recordsMount');
@@ -1985,7 +1980,7 @@
     });
 
     /* ============================================================
-       9. OBJECT 5: GLASS CLIPBOARD MEMOS
+       9. STOP 4: GLASS CLIPBOARD MEMOS
        ============================================================ */
     function renderMemos() {
       const list = document.getElementById('memoList');
@@ -2059,12 +2054,14 @@
 
     function openModal() {
       modalOpen = true;
+      document.body.style.overflow = 'hidden';
       modalBackdrop.classList.add('open');
       modalBackdrop.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => modalBackdrop.classList.add('visible'));
     }
     function closeModal() {
       modalOpen = false;
+      document.body.style.overflow = '';
       modalBackdrop.classList.remove('visible');
       modalBackdrop.setAttribute('aria-hidden', 'true');
       setTimeout(() => { if (!modalOpen) modalBackdrop.classList.remove('open'); }, 260);
@@ -2172,7 +2169,8 @@
         saveState();
         closeModal();
         renderRecords();
-        document.getElementById('stop-4').scrollIntoView({ behavior: 'smooth' });
+        scrollToStop(3);
+        triggerMilestoneSplash(chosenColor);
       });
 
       if (!alreadyOpen) openModal();
@@ -2286,7 +2284,7 @@
       const dt = Math.min(0.033, (now - lastTime) / 1000);
       lastTime = now;
       drawGallerySpace(dt);
-      updateScroll3D();
+      updateCorridorObjects();
       elasticObjects.forEach((o) => o.step(dt));
       requestAnimationFrame(tick);
     }
