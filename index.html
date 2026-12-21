@@ -266,6 +266,28 @@
       pointer-events: none;
     }
 
+    /* Independent UI Action Dock (NEVER attached to falling rigid bodies — fades out cleanly BEFORE drop!) */
+    .stop-action-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transform: translate3d(-50%, 14px, 0) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stop-action-dock.visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
     .elastic-obj {
       position: relative;
       will-change: transform;
@@ -1061,10 +1083,6 @@
       <div class="exhibit-visual" data-visual>
         <div class="jigsaw-object-wrap">
           <div class="jigsaw-board" id="jigsawBoard"></div>
-          <div class="object-controls">
-            <button class="pill-btn sm" id="btnScatter">打散拼图</button>
-            <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
-          </div>
           <div class="floor-slab-lip" data-slab-lip aria-hidden="true"></div>
         </div>
       </div>
@@ -1088,10 +1106,6 @@
             <span class="easel-leg left" aria-hidden="true"></span>
             <span class="easel-leg back" aria-hidden="true"></span>
             <span class="easel-leg right" aria-hidden="true"></span>
-            <div class="object-controls" style="position:relative;z-index:5;">
-              <button class="pill-btn sm solid" id="btnSplashEasel">泼一摊新颜料</button>
-              <button class="pill-btn sm" id="btnClearEasel">擦净画布</button>
-            </div>
           </div>
         </div>
       </div>
@@ -1104,22 +1118,40 @@
     <div class="exhibit-body" data-rigid-body>
       <div class="exhibit-visual" data-visual>
         <div class="records-section">
-          <div class="object-controls">
-            <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
-            <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
-            <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
-          </div>
           <div id="recordsMount" style="width:100%;"></div>
-          <div class="mobile-pager" id="mobilePager">
-            <button class="pill-btn sm" id="recPrevBtn" type="button">←</button>
-            <span id="recPageLabel" style="font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);">1 / 3</span>
-            <button class="pill-btn sm" id="recNextBtn" type="button">→</button>
-          </div>
           <div class="floor-slab-lip" data-slab-lip aria-hidden="true"></div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Independent Floating UI Action Docks (Fade out cleanly BEFORE any card drops onto the floor!) -->
+  <div class="stop-action-dock" data-dock-stop="1">
+    <div class="object-controls">
+      <button class="pill-btn sm" id="btnScatter">打散拼图</button>
+      <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
+    </div>
+  </div>
+
+  <div class="stop-action-dock" data-dock-stop="2">
+    <div class="object-controls">
+      <button class="pill-btn sm solid" id="btnSplashEasel">泼一摊新颜料</button>
+      <button class="pill-btn sm" id="btnClearEasel">擦净画布</button>
+    </div>
+  </div>
+
+  <div class="stop-action-dock" data-dock-stop="3">
+    <div class="mobile-pager" id="mobilePager">
+      <button class="pill-btn sm" id="recPrevBtn" type="button">←</button>
+      <span id="recPageLabel" style="font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);">1 / 3</span>
+      <button class="pill-btn sm" id="recNextBtn" type="button">→</button>
+    </div>
+    <div class="object-controls">
+      <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
+      <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
+      <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
+    </div>
+  </div>
 
   <!-- STOP 4 (GROUNDED ON FLOOR): 落地金属夹玻璃便签立架 -->
   <section class="exhibit-space" data-stop="4" data-mode="floor">
@@ -1797,6 +1829,11 @@
       }
     });
 
+    const stopDocks = new Map();
+    document.querySelectorAll('.stop-action-dock[data-dock-stop]').forEach((el) => {
+      stopDocks.set(parseInt(el.dataset.dockStop, 10), el);
+    });
+
     /* ============================================================
        5. UNIFIED 3D CORRIDOR UPDATE (TRUE 1:1 PERSPECTIVE + RIGID DROP!)
        ============================================================ */
@@ -1811,11 +1848,13 @@
         const visual = sp.querySelector('[data-visual]');
         const shadow = sp.querySelector('[data-floor-shadow]');
         const slabLip = sp.querySelector('[data-slab-lip]');
+        const dock = stopDocks.get(i);
 
         const dist = i - p;
         // Hide stops far behind or far down the corridor
         if (dist < -1.15 || dist > 1.75) {
           sp.classList.remove('in-view', 'is-front');
+          if (dock) dock.classList.remove('visible');
           // Keep rigid body state synced if user jumped quickly via dots
           const rb = rigidBodies.get(i);
           if (rb) {
@@ -1833,7 +1872,6 @@
         sp.classList.toggle('is-front', isFront);
 
         // TRUE 3D Z-COORDINATE in the exact same coordinate space as the Canvas gallery!
-        // Negative Z = deeper down the arched hallway; Positive Z = closer toward viewer's feet!
         let z = -dist * STOP_Z_STEP;
         let x = 0;
         let y = 0;
@@ -1845,7 +1883,6 @@
         if (mode === 'float-drop') {
           const rb = rigidBodies.get(i);
           // === THRESHOLD-TRIGGERED GRAVITY DROP! ===
-          // Crossing p > i + 0.16 (i.e. dist < -0.16) releases gravity independently of scroll!
           if (dist < -0.16) {
             rb.triggerDrop(Math.max(0, -z));
           } else if (dist > -0.09) {
@@ -1853,49 +1890,51 @@
           }
           rb.step(dt);
 
+          // Fade UI buttons away cleanly BEFORE the drop threshold (-0.07 < -0.16) so buttons NEVER drop with the card!
+          if (dock) {
+            const showDock = !modalOpen && dist > -0.07 && dist < 0.16 && rb.state === 'hovering';
+            dock.classList.toggle('visible', showDock);
+          }
+
           y = rb.y;
           rx = rb.rx;
           rz = rb.rz;
           z += rb.zSlide;
 
-          // Keep distant stop subtle until foreground moves out of the way;
-          // Once landed on the floor, stay fully visible as you walk forward over/past it until z > +520!
           if (dist >= 0) {
             op = dist < 0.15 ? 1 : (dist <= 0.85 ? 1 - Math.pow((dist - 0.15) / 0.70, 1.35) * 0.82 : Math.max(0, 0.18 - (dist - 0.85) * 0.22));
             const peekSide = (i % 2 === 0 ? -1 : 1);
             x = peekSide * Math.sin(Math.min(1, dist) * Math.PI * 0.5) * 30;
           } else {
-            // Stay solid (opacity 1) while falling and lying on the floor, then smoothly fade out as it slides right past your feet!
             const passT = Math.max(0, (-dist - 0.58) / 0.45);
             op = Math.max(0, 1 - passT);
           }
 
-          // Visible slab thickness rim appears once lying flat on the floor
           if (slabLip) {
             slabLip.style.opacity = Math.max(0, (rx - 45) / 43).toFixed(2);
           }
 
-          // True 3D Floor Shadow lying flat on the floor plane (rotateX(90deg)) directly beneath the exhibit!
-          // Shadow tightens & darkens dynamically as height |y| drops to 0!
           if (shadow) {
             const heightRatio = Math.max(0, Math.min(1, Math.abs(y) / 100));
             const flatRatio = Math.min(1, rx / 88);
             const shScaleX = 0.85 + 0.25 * (1 - heightRatio);
             const shScaleY = (0.55 + 0.75 * flatRatio) * (0.9 + 0.15 * (1 - heightRatio));
             const shOp = (0.35 + 0.55 * (1 - heightRatio)) * op;
-            // Shift shadow slightly deeper along -Z when card lies flat backward on the floor!
             const shZ = z - flatRatio * 120;
             shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), -50%, ${shZ.toFixed(1)}px) rotateX(90deg) scale(${shScaleX.toFixed(3)}, ${shScaleY.toFixed(3)})`;
             shadow.style.opacity = shOp.toFixed(3);
           }
         } else {
-          // === GROUNDED FLOOR EXHIBIT (Stands firmly ON gallery floor at y = 0!) ===
+          // === GROUNDED FLOOR EXHIBIT ===
+          if (dock) {
+            dock.classList.toggle('visible', !modalOpen && dist > -0.10 && dist < 0.16);
+          }
+
           if (dist >= 0) {
             const peekSide = (i % 2 === 0 ? -1 : 1);
             x = peekSide * Math.sin(Math.min(1, dist) * Math.PI * 0.5) * 30;
             op = dist < 0.15 ? 1 : (dist <= 0.85 ? 1 - Math.pow((dist - 0.15) / 0.70, 1.35) * 0.82 : Math.max(0, 0.18 - (dist - 0.85) * 0.22));
           } else {
-            // Slides smoothly aside along the gallery floor to clear the walkway!
             const leave = Math.min(1, -dist * 1.3);
             const ease = 1 - Math.pow(1 - leave, 2.2);
             const side = (i % 2 === 0 ? -1 : 1);
@@ -1910,13 +1949,8 @@
           }
         }
 
-        // Stack closer exhibits on top cleanly
         sp.style.zIndex = String(25 - Math.round(dist * 8));
-
-        // Apply TRUE 3D WORLD TRANSFORM on .exhibit-body (NO opacity on body -> ZERO flattening!)
         body.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-100% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-
-        // Apply fade ONLY to inner visual child
         visual.style.opacity = op.toFixed(3);
       }
 
