@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER // 空间笔记 · 可编辑伪3D流体玻璃个人博客</title>
+  <meta name="description" content="采用伪3D线条空间背景、流体玻璃材质与真实弹簧物理交互的可编辑个人博客前端页面。" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — Architectural Optical Space (Dark & Light)
+       ============================================================ */
+    :root {
+      --bg-deep: #05080e;
+      --bg-radial-1: rgba(24, 52, 86, 0.42);
+      --bg-radial-2: rgba(14, 34, 56, 0.28);
+      --ink-primary: #f1f6fb;
+      --ink-secondary: rgba(220, 232, 245, 0.76);
+      --ink-muted: rgba(176, 196, 218, 0.56);
+
+      /* Liquid Glass Material */
+      --glass-fill: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(208, 228, 248, 0.055) 45%,
+        rgba(255, 255, 255, 0.085) 100%
+      );
+      --glass-fill-hover: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.175) 0%,
+        rgba(216, 236, 255, 0.08) 48%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      --glass-slab-back: rgba(110, 158, 205, 0.085);
+      --glass-slab-edge: rgba(215, 236, 255, 0.22);
+      --glass-border: rgba(226, 240, 255, 0.22);
+      --glass-border-strong: rgba(240, 248, 255, 0.42);
+      --glass-inner-rim: rgba(255, 255, 255, 0.34);
+      --glass-inner-shadow: rgba(3, 8, 16, 0.46);
+      --glass-shadow:
+        0 26px 64px -18px rgba(0, 4, 12, 0.72),
+        0 10px 26px -10px rgba(0, 6, 18, 0.55);
+      --glass-blur: 22px;
+
+      /* Optical Accents (Glacier Ice & Warm Pearl — no cliché purple) */
+      --accent-ice: #8bd3ff;
+      --accent-ice-soft: rgba(139, 211, 255, 0.16);
+      --accent-mint: #7ce8cf;
+      --accent-amber: #ffd18c;
+      --accent-rose: #ff9f9f;
+      --accent-silver: #dce9f5;
+
+      /* Specular & Caustics */
+      --specular-a: rgba(255, 255, 255, 0.34);
+      --specular-b: rgba(145, 214, 255, 0.16);
+      --caustic-1: rgba(140, 212, 255, 0.22);
+      --caustic-2: rgba(164, 245, 224, 0.16);
+
+      /* Controls & Inputs */
+      --input-bg: rgba(8, 15, 26, 0.46);
+      --input-border: rgba(214, 234, 255, 0.18);
+      --pill-bg: rgba(255, 255, 255, 0.075);
+      --pill-active-bg: rgba(225, 243, 255, 0.18);
+      --code-bg: rgba(4, 9, 17, 0.65);
+
+      /* Spatial Geometry */
+      --perspective: 1400px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-deep: #e8eff6;
+      --bg-radial-1: rgba(176, 206, 236, 0.55);
+      --bg-radial-2: rgba(220, 234, 246, 0.7);
+      --ink-primary: #0f1b2b;
+      --ink-secondary: rgba(20, 38, 60, 0.78);
+      --ink-muted: rgba(44, 68, 96, 0.58);
+
+      --glass-fill: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(240, 247, 255, 0.48) 50%,
+        rgba(255, 255, 255, 0.66) 100%
+      );
+      --glass-fill-hover: linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.84) 0%,
+        rgba(244, 250, 255, 0.62) 50%,
+        rgba(255, 255, 255, 0.78) 100%
+      );
+      --glass-slab-back: rgba(70, 108, 152, 0.11);
+      --glass-slab-edge: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-strong: rgba(255, 255, 255, 0.96);
+      --glass-inner-rim: rgba(255, 255, 255, 0.95);
+      --glass-inner-shadow: rgba(34, 62, 98, 0.14);
+      --glass-shadow:
+        0 24px 54px -16px rgba(24, 48, 78, 0.2),
+        0 8px 20px -8px rgba(24, 48, 78, 0.12);
+
+      --accent-ice: #0d6ebb;
+      --accent-ice-soft: rgba(13, 110, 187, 0.12);
+      --accent-mint: #0e8b72;
+      --accent-amber: #b46910;
+      --accent-rose: #c7424c;
+      --accent-silver: #25405c;
+
+      --specular-a: rgba(255, 255, 255, 0.82);
+      --specular-b: rgba(120, 190, 255, 0.25);
+      --caustic-1: rgba(96, 178, 245, 0.24);
+      --caustic-2: rgba(96, 212, 186, 0.2);
+
+      --input-bg: rgba(255, 255, 255, 0.66);
+      --input-border: rgba(38, 66, 98, 0.16);
+      --pill-bg: rgba(255, 255, 255, 0.56);
+      --pill-active-bg: rgba(255, 255, 255, 0.92);
+      --code-bg: rgba(18, 34, 54, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Background atmospheric depth gradient beneath the 3D wireframe canvas */
+    .space-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 42%, var(--bg-radial-1), transparent 72%),
+        radial-gradient(ellipse 60% 50% at 82% 85%, var(--bg-radial-2), transparent 68%),
+        var(--bg-deep);
+      transition: background 0.5s ease;
+    }
+
+    /* Full-screen Pseudo-3D Wireframe Space Canvas */
+    #spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Subtle spatial HUD coordinates in corners */
+    .space-hud {
+      position: fixed;
+      z-index: 2;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      opacity: 0.72;
+      user-select: none;
+    }
+    .space-hud-bl {
+      left: 20px;
+      bottom: 16px;
+    }
+    .space-hud-br {
+      right: 20px;
+      bottom: 16px;
+      text-align: right;
+    }
+
+    /* ============================================================
+       3D SPATIAL STAGE — Everything lives inside true CSS 3D space
+       ============================================================ */
+    .spatial-viewport {
+      position: relative;
+      z-index: 10;
+      min-height: 640px;
+      perspective: var(--perspective);
+      perspective-origin: 50% 42%;
+      overflow-x: clip;
+    }
+
+    .spatial-world {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 24px 110px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .spatial-world.receded {
+      filter: blur(5px) brightness(0.84);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       LIQUID GLASS 3D COMPONENT BASE
+       ============================================================ */
+    .glass-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      border-radius: var(--radius-lg);
+      user-select: none;
+    }
+
+    /* Allow text selection inside reading/editing areas */
+    .glass-3d .selectable,
+    .glass-3d [contenteditable="true"],
+    .glass-3d input,
+    .glass-3d textarea {
+      user-select: text;
+    }
+
+    /* Pseudo-3D extruded back glass slab (creates visible thickness when tilted) */
+    .glass-3d::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      background: var(--glass-slab-back);
+      border: 1px solid var(--glass-slab-edge);
+      transform: translateZ(-14px);
+      pointer-events: none;
+      opacity: 0.85;
+      box-shadow: 0 24px 48px -12px rgba(0, 6, 16, 0.42);
+    }
+
+    /* Main Liquid Glass Surface */
+    .glass-surface {
+      position: relative;
+      border-radius: inherit;
+      background: var(--glass-fill);
+      backdrop-filter: blur(var(--glass-blur)) saturate(175%) contrast(1.04);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%) contrast(1.04);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 1.5px 0 0 var(--glass-inner-rim),
+        inset 0 -1.5px 1px 0 var(--glass-inner-shadow),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .glass-3d:hover > .glass-surface {
+      background: var(--glass-fill-hover);
+      border-color: var(--glass-border-strong);
+    }
+
+    /* Flowing Liquid Caustic Backdrop inside the glass */
+    .liquid-caustics {
+      position: absolute;
+      inset: -35%;
+      pointer-events: none;
+      opacity: 0.65;
+      filter: url(#liquidGlassFilter) blur(18px);
+      background:
+        radial-gradient(circle at 24% 28%, var(--caustic-1), transparent 44%),
+        radial-gradient(circle at 78% 72%, var(--caustic-2), transparent 46%),
+        radial-gradient(circle at 52% 16%, rgba(255, 255, 255, 0.12), transparent 36%);
+      animation: causticDrift 14s ease-in-out infinite alternate;
+      transform: translate3d(0, 0, 0);
+      z-index: 0;
+    }
+
+    @keyframes causticDrift {
+      0% { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); }
+      50% { transform: translate3d(4%, 2%, 0) rotate(6deg) scale(1.06); }
+      100% { transform: translate3d(-2%, 5%, 0) rotate(-4deg) scale(1.02); }
+    }
+
+    /* Pointer-tracked optical specular sheen */
+    .glass-specular {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: var(--spec-opacity, 0.45);
+      background:
+        radial-gradient(
+          380px circle at var(--mx, 50%) var(--my, 20%),
+          var(--specular-a) 0%,
+          var(--specular-b) 28%,
+          transparent 66%
+        );
+      mix-blend-mode: screen;
+      transition: opacity 0.35s ease;
+    }
+
+    html[data-theme="light"] .glass-specular {
+      mix-blend-mode: overlay;
+    }
+
+    /* Crisp curved-glass top highlight ridge */
+    .glass-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.03) 26%,
+        transparent 52%,
+        rgba(170, 220, 255, 0.08) 100%
+      );
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 1.5px;
+    }
+
+    /* Elevated 3D Inner Content Layer (floats above glass surface for stereoscopic depth) */
+    .glass-body {
+      position: relative;
+      z-index: 3;
+      transform: translateZ(16px);
+      transform-style: preserve-3d;
+    }
+
+    /* Tint variants for article cards (subtle optical refraction tint) */
+    .tint-ice { --caustic-1: rgba(130, 208, 255, 0.28); --caustic-2: rgba(186, 232, 255, 0.16); }
+    .tint-mint { --caustic-1: rgba(110, 235, 204, 0.26); --caustic-2: rgba(140, 212, 255, 0.14); }
+    .tint-amber { --caustic-1: rgba(255, 204, 132, 0.26); --caustic-2: rgba(255, 235, 198, 0.14); }
+    .tint-rose { --caustic-1: rgba(255, 158, 168, 0.24); --caustic-2: rgba(255, 210, 180, 0.14); }
+    .tint-silver { --caustic-1: rgba(215, 228, 242, 0.24); --caustic-2: rgba(155, 185, 215, 0.16); }
+
+    /* ============================================================
+       FLOATING 3D NAVIGATION DOCK
+       ============================================================ */
+    .nav-dock-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      margin-bottom: 28px;
+      transform-style: preserve-3d;
+    }
+
+    .nav-dock {
+      border-radius: 20px;
+    }
+
+    .nav-dock .glass-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-prism {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(160, 220, 255, 0.26), rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+      transform: translateZ(8px);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-coord {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Elastic Sliding Nav Tabs */
+    .nav-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--pill-bg);
+      border: 1px solid var(--input-border);
+    }
+
+    .nav-elastic-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background: var(--pill-active-bg);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow:
+        0 4px 14px rgba(0, 8, 20, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+      will-change: transform, width;
+      z-index: 0;
+    }
+
+    .nav-tab {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active,
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Elastic Liquid Glass Buttons */
+    .g-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--glass-border);
+      background: var(--pill-bg);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      will-change: transform;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .g-btn:hover {
+      background: var(--pill-active-bg);
+      border-color: var(--glass-border-strong);
+    }
+
+    .g-btn-primary {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.28), rgba(124, 232, 207, 0.2));
+      border-color: rgba(164, 224, 255, 0.52);
+      font-weight: 600;
+    }
+
+    html[data-theme="light"] .g-btn-primary {
+      background: linear-gradient(135deg, rgba(13, 110, 187, 0.14), rgba(14, 139, 114, 0.12));
+      border-color: rgba(13, 110, 187, 0.36);
+      color: #084d85;
+    }
+
+    .g-btn-active {
+      background: linear-gradient(135deg, rgba(255, 209, 140, 0.26), rgba(139, 211, 255, 0.18));
+      border-color: rgba(255, 214, 148, 0.62);
+      color: var(--ink-primary);
+    }
+
+    .g-btn-danger {
+      color: var(--accent-rose);
+      border-color: rgba(255, 159, 159, 0.32);
+    }
+
+    .g-btn-icon {
+      padding: 7px 9px;
+      min-width: 34px;
+    }
+
+    .g-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       HERO SPATIAL GRID (Hero Showcase + Author Profile Card)
+       ============================================================ */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      margin-bottom: 26px;
+      transform-style: preserve-3d;
+    }
+
+    .hero-card .glass-body {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 276px;
+      gap: 20px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-ice);
+    }
+
+    .hero-kicker-line {
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+
+    .hero-title {
+      margin: 10px 0 12px;
+      font-size: clamp(28px, 3.8vw, 42px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--input-border);
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Author Identity Card */
+    .profile-card .glass-body {
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 276px;
+      gap: 16px;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-orb {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(139, 211, 255, 0.28), rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--glass-border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px rgba(0, 8, 20, 0.25);
+    }
+
+    .avatar-orb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-hint {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 12, 22, 0.66);
+      color: #fff;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    body.edit-mode .avatar-orb:hover .avatar-hint {
+      opacity: 1;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-role {
+      font-size: 13px;
+      color: var(--accent-ice);
+      margin-top: 2px;
+    }
+
+    .profile-bio {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--input-border);
+      color: var(--ink-secondary);
+    }
+
+    .profile-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--input-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       FILTER & SEARCH RIBBON
+       ============================================================ */
+    .filter-ribbon {
+      margin-bottom: 26px;
+      border-radius: 18px;
+    }
+
+    .filter-ribbon .glass-body {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .category-pills {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover {
+      color: var(--ink-primary);
+      background: var(--pill-bg);
+    }
+
+    .cat-btn.active {
+      color: var(--ink-primary);
+      background: var(--pill-active-bg);
+      border-color: var(--glass-border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 220px;
+      max-width: 100%;
+      flex: 0 1 280px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent-ice);
+      box-shadow: 0 0 0 3px var(--accent-ice-soft);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      width: 100%;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       3D SPATIAL POSTS GRID
+       ============================================================ */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+      transform-style: preserve-3d;
+    }
+
+    .post-card {
+      grid-column: span 6;
+      cursor: pointer;
+    }
+
+    .post-card.featured {
+      grid-column: span 12;
+    }
+
+    .post-card .glass-body {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 14px;
+    }
+
+    .post-card.featured .glass-body {
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      padding: 30px 32px;
+    }
+
+    .post-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .post-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-ice-soft);
+      color: var(--accent-ice);
+      border: 1px solid rgba(139, 211, 255, 0.26);
+    }
+
+    .post-pin-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 209, 140, 0.16);
+      color: var(--accent-amber);
+      border: 1px solid rgba(255, 209, 140, 0.3);
+    }
+
+    .post-date {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .post-title {
+      margin: 4px 0 8px;
+      font-size: 21px;
+      line-height: 1.32;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .post-card.featured .post-title {
+      font-size: clamp(23px, 2.5vw, 30px);
+    }
+
+    .post-excerpt {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--input-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .post-read-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-ice);
+    }
+
+    /* Procedural Wireframe-Glass Emblem for Featured Card */
+    .featured-emblem {
+      position: relative;
+      height: 210px;
+      border-radius: 18px;
+      background: rgba(6, 14, 26, 0.34);
+      border: 1px solid var(--glass-border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transform: translateZ(14px);
+    }
+
+    html[data-theme="light"] .featured-emblem {
+      background: rgba(255, 255, 255, 0.44);
+    }
+
+    .featured-emblem svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Edit Mode Quick Actions on Cards */
+    .card-edit-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--glass-border-strong);
+    }
+
+    body.edit-mode .card-edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Editable Highlight in Edit Mode */
+    body.edit-mode [data-editable] {
+      outline: 1.5px dashed rgba(139, 211, 255, 0.55);
+      outline-offset: 4px;
+      border-radius: 8px;
+      cursor: text;
+      transition: background 0.2s ease, outline-color 0.2s ease;
+    }
+
+    body.edit-mode [data-editable]:hover,
+    body.edit-mode [data-editable]:focus {
+      background: var(--accent-ice-soft);
+      outline-color: var(--accent-ice);
+    }
+
+    .edit-banner {
+      display: none;
+      margin-bottom: 20px;
+      border-radius: 16px;
+    }
+
+    body.edit-mode .edit-banner {
+      display: block;
+    }
+
+    .edit-banner .glass-body {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    /* ============================================================
+       ABOUT / NOTES SECTION (Secondary Tab View)
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      transform-style: preserve-3d;
+    }
+
+    .about-card .glass-body {
+      padding: 30px 32px;
+    }
+
+    .about-card h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      letter-spacing: -0.015em;
+    }
+
+    .about-content {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: var(--pill-bg);
+      border: 1px solid var(--input-border);
+      font-size: 13.5px;
+    }
+
+    /* Empty state */
+    .empty-card {
+      grid-column: span 12;
+      text-align: center;
+    }
+    .empty-card .glass-body {
+      padding: 56px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ============================================================
+       3D SPATIAL OVERLAY MODAL (Article Reader & Markdown Editor)
+       Emerges along the Z-axis out of the 3D wireframe space
+       ============================================================ */
+    .spatial-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      perspective: 1400px;
+      background: rgba(4, 8, 16, 0.54);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    html[data-theme="light"] .spatial-modal-backdrop {
+      background: rgba(205, 220, 236, 0.52);
+    }
+
+    .spatial-modal-backdrop.open {
+      display: flex;
+    }
+
+    .spatial-modal-backdrop.visible {
+      opacity: 1;
+    }
+
+    .spatial-modal {
+      width: min(980px, 100%);
+      max-height: 89vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .spatial-modal > .glass-surface {
+      display: flex;
+      flex-direction: column;
+      max-height: 89vh;
+    }
+
+    .modal-header {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--input-border);
+      flex-wrap: wrap;
+    }
+
+    .modal-scroll {
+      position: relative;
+      z-index: 4;
+      overflow-y: auto;
+      padding: 26px 30px 34px;
+      flex: 1;
+      user-select: text;
+    }
+
+    /* Editorial Article Typography */
+    .article-reader-title {
+      margin: 12px 0 14px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+    }
+
+    .article-prose {
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--ink-secondary);
+      margin-top: 22px;
+    }
+
+    .article-prose h1,
+    .article-prose h2,
+    .article-prose h3 {
+      color: var(--ink-primary);
+      margin: 1.6em 0 0.6em;
+      line-height: 1.3;
+    }
+    .article-prose h2 { font-size: 22px; border-bottom: 1px solid var(--input-border); padding-bottom: 6px; }
+    .article-prose h3 { font-size: 18px; }
+    .article-prose p { margin: 0 0 1.1em; }
+    .article-prose blockquote {
+      margin: 1.2em 0;
+      padding: 12px 18px;
+      border-left: 3px solid var(--accent-ice);
+      background: var(--pill-bg);
+      border-radius: 0 12px 12px 0;
+      color: var(--ink-primary);
+    }
+    .article-prose code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--accent-ice);
+    }
+    .article-prose pre {
+      margin: 1.2em 0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--input-border);
+      overflow-x: auto;
+    }
+    .article-prose pre code {
+      background: transparent;
+      padding: 0;
+      color: var(--ink-primary);
+    }
+    .article-prose ul, .article-prose ol {
+      padding-left: 22px;
+      margin: 0 0 1.1em;
+    }
+    .article-prose li { margin-bottom: 6px; }
+    .article-prose hr {
+      border: none;
+      height: 1px;
+      background: var(--input-border);
+      margin: 24px 0;
+    }
+
+    /* Live Markdown Editor Form */
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full {
+      grid-column: span 2;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .glass-input,
+    .glass-textarea,
+    .glass-select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-input:focus,
+    .glass-textarea:focus,
+    .glass-select:focus {
+      border-color: var(--accent-ice);
+      box-shadow: 0 0 0 3px var(--accent-ice-soft);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .md-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .md-btn {
+      border: 1px solid var(--input-border);
+      background: var(--pill-bg);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .md-btn:hover {
+      color: var(--ink-primary);
+      background: var(--pill-active-bg);
+    }
+
+    .editor-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 290px;
+    }
+
+    .editor-split.write-only {
+      grid-template-columns: 1fr;
+    }
+    .editor-split.write-only .editor-preview-pane {
+      display: none;
+    }
+
+    .editor-textarea {
+      min-height: 290px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .editor-preview-pane {
+      min-height: 290px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--pill-bg);
+      border: 1px solid var(--input-border);
+    }
+
+    .tint-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--ink-primary);
+      transform: scale(1.14);
+    }
+
+    /* ============================================================
+       SPATIAL PHYSICS & SETTINGS POPOVER
+       ============================================================ */
+    .settings-popover {
+      position: fixed;
+      top: 82px;
+      right: 24px;
+      width: min(320px, calc(100vw - 32px));
+      z-index: 65;
+      display: none;
+      border-radius: 20px;
+    }
+
+    .settings-popover.open {
+      display: block;
+    }
+
+    .settings-popover .glass-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .slider-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-ice);
+    }
+
+    /* ============================================================
+       ELASTIC TOAST NOTIFICATION
+       ============================================================ */
+    .toast-host {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--glass-fill-hover);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--glass-shadow);
+      animation: toastPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(24px) scale(0.84); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .about-grid,
+      .post-card.featured .glass-body {
+        grid-template-columns: 1fr;
+      }
+      .post-card {
+        grid-column: span 12;
+      }
+      .editor-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .spatial-world {
+        padding: 14px 14px 96px;
+      }
+      .hero-card .glass-body,
+      .profile-card .glass-body,
+      .post-card .glass-body {
+        padding: 20px;
+      }
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+      .field-group.full {
+        grid-column: span 1;
+      }
+      .space-hud {
+        display: none;
+      }
+      .modal-scroll {
+        padding: 18px 18px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Liquid Glass Optical Refraction Filter -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise">
+          <animate attributeName="baseFrequency" values="0.012 0.018;0.016 0.013;0.012 0.018" dur="16s" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Layered Depth Backdrop & Pseudo-3D Wireframe Space Canvas -->
+  <div class="space-backdrop" aria-hidden="true"></div>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Spatial Coordinate HUD -->
+  <div class="space-hud space-hud-bl" id="hudCoords">SPACE // X: +0.00  Y: +0.00  Z: 0000</div>
+  <div class="space-hud space-hud-br" id="hudStatus">SPRING ENGINE · LIQUID GLASS · 60FPS</div>
+
+  <!-- Hidden file inputs for Avatar upload & JSON import -->
+  <input type="file" id="avatarUploadInput" accept="image/*" hidden />
+  <input type="file" id="jsonImportInput" accept="application/json,.json" hidden />
+
+  <!-- Main 3D Spatial Viewport -->
+  <div class="spatial-viewport" id="spatialViewport">
+    <div class="spatial-world" id="spatialWorld">
+
+      <!-- Floating 3D Liquid Glass Navigation Dock -->
+      <header class="nav-dock-wrap">
+        <nav class="glass-3d nav-dock" data-spatial-item data-emerge-delay="0" data-tilt-strength="4" aria-label="主导航">
+          <div class="glass-surface">
+            <div class="liquid-caustics"></div>
+            <div class="glass-specular"></div>
+            <div class="glass-rim"></div>
+            <div class="glass-body">
+              <div class="brand-group">
+                <div class="brand-prism" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    <line x1="12" y1="22" x2="12" y2="12"></line>
+                    <line x1="21" y1="7" x2="12" y2="12"></line>
+                    <line x1="3" y1="7" x2="12" y2="12"></line>
+                  </svg>
+                </div>
+                <div>
+                  <div class="brand-title" id="blogBrand" data-editable="brand" contenteditable="false">AETHER.SPACE</div>
+                  <div class="brand-coord" id="blogCoord" data-editable="coord" contenteditable="false">PERSONAL SPATIAL LOG</div>
+                </div>
+              </div>
+
+              <!-- Elastic Sliding View Tabs -->
+              <div class="nav-tabs" id="navTabs" role="tablist">
+                <div class="nav-elastic-pill" id="navElasticPill"></div>
+                <button class="nav-tab active" data-view="articles" role="tab" aria-selected="true">文章空间</button>
+                <button class="nav-tab" data-view="about" role="tab" aria-selected="false">关于与清单</button>
+              </div>
+
+              <div class="nav-actions">
+                <button class="g-btn g-btn-primary" id="btnNewPost" title="撰写新文章">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>写文章</span>
+                </button>
+                <button class="g-btn" id="btnEditMode" title="切换直接编辑模式">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  <span id="editModeLabel">编辑页面</span>
+                </button>
+                <button class="g-btn g-btn-icon" id="btnReplayEmerge" title="重播3D空间入场动效">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                </button>
+                <button class="g-btn g-btn-icon" id="btnSettings" title="空间参数与数据备份">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+                <button class="g-btn g-btn-icon" id="btnTheme" title="切换明/暗光学空间">
+                  <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- Edit Mode Helper Banner -->
+      <div class="glass-3d edit-banner" id="editBanner" data-tilt-strength="3">
+        <div class="glass-surface">
+          <div class="liquid-caustics"></div>
+          <div class="glass-specular"></div>
+          <div class="glass-rim"></div>
+          <div class="glass-body">
+            <span><strong>编辑模式已开启</strong> — 点击虚线框内的标题、简介、标签或头像即可直接修改，所有内容自动保存到浏览器本地。</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="g-btn" id="btnEditTags">编辑个人标签</button>
+              <button class="g-btn g-btn-primary" id="btnFinishEdit">完成编辑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 1: ARTICLES SPACE -->
+      <main id="viewArticles">
+        <!-- Hero & Profile 3D Row -->
+        <section class="hero-grid" aria-label="博客概览与作者信息">
+          <article class="glass-3d hero-card tint-ice" data-spatial-item data-emerge-delay="90" data-tilt-strength="8">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div>
+                  <div class="hero-kicker">
+                    <span class="hero-kicker-line"></span>
+                    <span id="heroKicker" data-editable="kicker" contenteditable="false">SPATIAL EDITION · 2026</span>
+                  </div>
+                  <h1 class="hero-title" id="heroTitle" data-editable="heroTitle" contenteditable="false">在深度线条与流体光影中，记录思考与创造</h1>
+                  <p class="hero-desc" id="heroDesc" data-editable="heroDesc" contenteditable="false">这是一个悬浮于伪 3D 线框空间中的个人数字花园。你可以直接点击右上角「编辑页面」修改所有文字、更换头像，或撰写新的 Markdown 文章，每一张流体玻璃卡片都具备真实的弹簧阻尼反馈。</p>
+                </div>
+
+                <div class="hero-footer">
+                  <div class="hero-stats">
+                    <div class="stat-item">
+                      <span class="stat-num" id="statPosts">0</span>
+                      <span class="stat-label">篇空间笔记</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-num" id="statWords">0</span>
+                      <span class="stat-label">累计字数</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-num" id="statCats">0</span>
+                      <span class="stat-label">主题分区</span>
+                    </div>
+                  </div>
+                  <div class="hero-cta-row">
+                    <button class="g-btn g-btn-primary" id="heroWriteBtn">开始撰写</button>
+                    <button class="g-btn" id="heroReplayBtn">3D 空间重构</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <aside class="glass-3d profile-card tint-mint" data-spatial-item data-emerge-delay="180" data-tilt-strength="10">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div class="profile-top">
+                  <div class="avatar-orb" id="avatarOrb" title="编辑模式下点击更换头像">
+                    <span id="avatarFallback">林</span>
+                    <div class="avatar-hint">更换头像</div>
+                  </div>
+                  <div>
+                    <h2 class="profile-name" id="authorName" data-editable="authorName" contenteditable="false">林屿 · Lin Yu</h2>
+                    <div class="profile-role" id="authorRole" data-editable="authorRole" contenteditable="false">交互设计师 & 前端建筑师</div>
+                  </div>
+                </div>
+
+                <p class="profile-bio" id="authorBio" data-editable="authorBio" contenteditable="false">痴迷于空间界面、物理动效、光学材质与极简写作工具。正在探索浏览器里的下一代触觉与空间隐喻。</p>
+
+                <div class="profile-tags" id="profileTags"></div>
+
+                <div class="profile-meta-row">
+                  <span id="authorLocation" data-editable="location" contenteditable="false">LOC // SHANGHAI · UTC+8</span>
+                  <span id="authorHandle" data-editable="handle" contenteditable="false">@linyu.space</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Category Filter & Search 3D Ribbon -->
+        <section class="glass-3d filter-ribbon" data-spatial-item data-emerge-delay="250" data-tilt-strength="4" aria-label="文章筛选与搜索">
+          <div class="glass-surface">
+            <div class="liquid-caustics"></div>
+            <div class="glass-specular"></div>
+            <div class="glass-rim"></div>
+            <div class="glass-body">
+              <div class="category-pills" id="categoryPills"></div>
+              <label class="search-box" aria-label="搜索文章">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input id="searchInput" type="search" placeholder="搜索标题、正文或标签..." />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic 3D Article Cards Grid -->
+        <section class="posts-grid" id="postsGrid" aria-label="博客文章列表"></section>
+      </main>
+
+      <!-- VIEW 2: ABOUT & MANIFESTO -->
+      <section id="viewAbout" style="display:none;" aria-label="关于我与空间清单">
+        <div class="about-grid">
+          <article class="glass-3d about-card tint-ice" data-spatial-item data-emerge-delay="80" data-tilt-strength="8">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div class="hero-kicker" style="margin-bottom:10px;">
+                  <span class="hero-kicker-line"></span>
+                  <span>ABOUT THIS SPACE</span>
+                </div>
+                <h2 id="aboutHeading" data-editable="aboutHeading" contenteditable="false">关于这座悬浮的数字空间</h2>
+                <div class="about-content selectable" id="aboutContent" data-editable="aboutContent" contenteditable="false">这里记录我关于界面物理、图形渲染、设计与日常观察的长短笔记。
+
+我相信数字界面不应该只是静止的平面像素：当你滑动鼠标、轻触卡片或打开一篇文章时，它应当像置于透视空间中的一块流动玻璃，有质量、有惯性、有折射，也有温度。
+
+打开顶部「编辑页面」，这段文字以及整页的所有模块都可以自由改写成属于你的个人主页。</div>
+              </div>
+            </div>
+          </article>
+
+          <aside class="glass-3d about-card tint-amber" data-spatial-item data-emerge-delay="170" data-tilt-strength="9">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div class="hero-kicker" style="margin-bottom:10px;">
+                  <span class="hero-kicker-line"></span>
+                  <span>CURRENT FOCUS</span>
+                </div>
+                <h2>正在探索与使用</h2>
+                <div class="stack-list">
+                  <div class="stack-row">
+                    <span>空间渲染</span>
+                    <span style="font-family:var(--font-mono);color:var(--accent-ice);" data-editable="focus1" contenteditable="false">Canvas 3D / CSS Preserve-3D</span>
+                  </div>
+                  <div class="stack-row">
+                    <span>交互物理</span>
+                    <span style="font-family:var(--font-mono);color:var(--accent-mint);" data-editable="focus2" contenteditable="false">Hooke Spring Solver</span>
+                  </div>
+                  <div class="stack-row">
+                    <span>材质研究</span>
+                    <span style="font-family:var(--font-mono);color:var(--accent-amber);" data-editable="focus3" contenteditable="false">Liquid Glass Refraction</span>
+                  </div>
+                  <div class="stack-row">
+                    <span>数据存储</span>
+                    <span style="font-family:var(--font-mono);color:var(--ink-secondary);">LocalStorage + JSON / MD</span>
+                  </div>
+                </div>
+                <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+                  <button class="g-btn g-btn-primary" id="aboutExportBtn">导出整站 JSON</button>
+                  <button class="g-btn" id="aboutImportBtn">导入备份</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Spatial Physics & Backup Settings Popover -->
+  <div class="glass-3d settings-popover" id="settingsPopover" data-tilt-strength="4">
+    <div class="glass-surface">
+      <div class="liquid-caustics"></div>
+      <div class="glass-specular"></div>
+      <div class="glass-rim"></div>
+      <div class="glass-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <strong style="font-size:14px;">空间物理与数据管理</strong>
+          <button class="g-btn g-btn-icon" id="btnCloseSettings" style="padding:4px 8px;min-width:28px;">✕</button>
+        </div>
+
+        <label class="slider-row">
+          <div class="slider-row-head"><span>弹性阻尼强度</span><span id="valElasticity">1.0x</span></div>
+          <input type="range" id="rangeElasticity" min="0.5" max="1.8" step="0.1" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-row-head"><span>3D 线条空间流速</span><span id="valSpaceSpeed">1.0x</span></div>
+          <input type="range" id="rangeSpaceSpeed" min="0" max="2.5" step="0.1" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-row-head"><span>流体玻璃模糊度</span><span id="valBlur">22px</span></div>
+          <input type="range" id="rangeBlur" min="10" max="36" step="2" value="22" />
+        </label>
+
+        <div style="height:1px;background:var(--input-border);"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="g-btn" id="btnExportJson">导出 JSON</button>
+          <button class="g-btn" id="btnImportJson">导入 JSON</button>
+        </div>
+        <button class="g-btn g-btn-danger" id="btnResetDemo" style="width:100%;">重置为默认示例数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Spatial Modal (Reader & Live Markdown Editor) -->
+  <div class="spatial-modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="glass-3d spatial-modal" id="spatialModal" data-tilt-strength="2.5">
+      <div class="glass-surface">
+        <div class="liquid-caustics"></div>
+        <div class="glass-specular"></div>
+        <div class="glass-rim"></div>
+        <div class="modal-header" id="modalHeader"></div>
+        <div class="modal-scroll" id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    /* ============================================================
+       1. DEFAULT DATA & LOCAL STORAGE PERSISTENCE
+       ============================================================ */
+    const STORAGE_KEY = 'aether_spatial_blog_v1';
+
+    const DEFAULT_DATA = {
+      theme: 'dark',
+      profile: {
+        brand: 'AETHER.SPACE',
+        coord: 'PERSONAL SPATIAL LOG',
+        kicker: 'SPATIAL EDITION · 2026',
+        heroTitle: '在深度线条与流体光影中，记录思考与创造',
+        heroDesc: '这是一个悬浮于伪 3D 线框空间中的个人数字花园。你可以直接点击右上角「编辑页面」修改所有文字、更换头像，或撰写新的 Markdown 文章，每一张流体玻璃卡片都具备真实的弹簧阻尼反馈。',
+        authorName: '林屿 · Lin Yu',
+        authorRole: '交互设计师 & 前端建筑师',
+        authorBio: '痴迷于空间界面、物理动效、光学材质与极简写作工具。正在探索浏览器里的下一代触觉与空间隐喻。',
+        avatarText: '林',
+        avatarImage: '',
+        tags: ['空间界面', '弹性物理', '流体玻璃', 'Creative Coding'],
+        location: 'LOC // SHANGHAI · UTC+8',
+        handle: '@linyu.space',
+        aboutHeading: '关于这座悬浮的数字空间',
+        aboutContent: '这里记录我关于界面物理、图形渲染、设计与日常观察的长短笔记。\n\n我相信数字界面不应该只是静止的平面像素：当你滑动鼠标、轻触卡片或打开一篇文章时，它应当像置于透视空间中的一块流动玻璃，有质量、有惯性、有折射，也有温度。\n\n打开顶部「编辑页面」，这段文字以及整页的所有模块都可以自由改写成属于你的个人主页。',
+        focus1: 'Canvas 3D / CSS Preserve-3D',
+        focus2: 'Hooke Spring Solver',
+        focus3: 'Liquid Glass Refraction'
+      },
+      posts: [
+        {
+          id: 'post-spatial-glass',
+          title: '流体玻璃材质：用浏览器还原光学折射与厚度感',
+          excerpt: '毛玻璃并不是简单的半透明加模糊。真正的流体玻璃需要分层高光、视角响应的菲涅尔边缘、动态焦散以及可感知的 Z 轴玻璃厚度。',
+          category: '设计工程',
+          tags: ['Liquid Glass', 'CSS 3D', '光学'],
+          date: '2026-12-18',
+          tint: 'ice',
+          pinned: true,
+          content: `## 为什么普通毛玻璃看起来依然扁平？
+
+传统的 Glassmorphism 往往只是 \`background: rgba(255,255,255,0.1)\` 叠加 \`backdrop-filter: blur(12px)\`。在静态截图中它或许尚可，但一旦产生交互，缺少**光学反馈**与**空间厚度**就会立刻暴露平面的本质。
+
+## 构建「流体玻璃」的四个光学层
+
+1. **后置厚度层（Slab Depth）**：利用 \`transform-style: preserve-3d\` 在 \`translateZ(-14px)\` 处放置玻璃背板，当卡片发生 3D 倾斜时，人眼能捕捉到清晰的侧边视差厚度。
+2. **动态液态焦散层（Fluid Caustics）**：结合 SVG \`feTurbulence\` 与 \`feDisplacementMap\`，让内部折射光斑以极低频缓慢流动。
+3. **指针追踪镜面高光（Specular Sheen）**：实时将光标坐标映射到卡片局部坐标系，模拟曲面玻璃对环境光源的定向反射。
+4. **悬浮内容视差层**：文字与标签位于 \`translateZ(+16px)\`，在微幅倾斜时与玻璃基底形成细腻的立体分层。
+
+> 好的材质从不喧宾夺主，而是在你轻推它的那一瞬间，悄然回应你的手势。
+
+\`\`\`css
+.glass-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.glass-body {
+  transform: translateZ(16px);
+}
+\`\`\`
+
+点击右上角 **「编辑此文」**，你可以立即尝试修改这篇笔记，或切换实时分栏预览！`
+        },
+        {
+          id: 'post-spring-physics',
+          title: '抛弃固定时长贝塞尔：给卡片装上真实弹簧物理引擎',
+          excerpt: '当界面元素拥有质量、刚度与阻尼，悬停、按压、拖拽回弹与 Z 轴入场都将具备可打断的连续生命力。',
+          category: '动效物理',
+          tags: ['Spring Physics', '交互', 'JavaScript'],
+          date: '2026-12-11',
+          tint: 'mint',
+          pinned: false,
+          content: `## 时间驱动 vs 物理驱动
+
+基于 \`duration\` 的动画在用户快速连续交互时很容易出现「生硬打断」或「速度归零」的割裂感。而基于胡克定律的弹簧求解器天然保留速度向量 \`v\`：
+
+\`\`\`js
+const force = (target - value) * stiffness;
+velocity = (velocity + force * dt) * Math.exp(-damping * dt);
+value += velocity * dt;
+\`\`\`
+
+## 弹性微交互的三个细节
+
+- **按压体积守恒形变**：按下卡片时沿 Z 轴轻压，同时微幅横向扩张、纵向压缩（\`scaleX / scaleY\`），松开瞬间产生果冻般的弹性回弹。
+- **轻拖回弹（Elastic Tug）**：试着按住任意一张卡片轻轻拖动一点距离再松手，它会在 3D 空间中带着过冲摆动回到锚点。
+- **Z 轴纵深涌现**：新卡片与弹窗从背景伪 3D 线框的消失点沿 Z 轴冲出，过冲后再由弹簧阻尼优雅刹停。`
+        },
+        {
+          id: 'post-wireframe-space',
+          title: '伪 3D 线条空间：在 2D Canvas 中构造无限透视走廊',
+          excerpt: '无需庞大的 WebGL 框架，仅用透视投影公式与动态消失点，即可在 60FPS 下构建与页面组件同步联动的空间坐标系。',
+          category: '图形渲染',
+          tags: ['Canvas', '伪3D', '透视投影'],
+          date: '2026-12-03',
+          tint: 'amber',
+          pinned: false,
+          content: `## 透视投影的纯粹之美
+
+只需三行核心投影公式，就可以将任意三维点 \`(x, y, z)\` 映射到屏幕坐标：
+
+\`\`\`js
+const scale = fov / (fov + z);
+const sx = cx + x * scale;
+const sy = cy + y * scale;
+\`\`\`
+
+## 让背景与前景卡片真正处于同一空间
+
+如果背景只是独立播放的装饰动画，前景卡片就会显得「贴在玻璃外面」。为了让卡片真正处于背景伪 3D 空间之中，我们做了三处空间耦合：
+
+1. **共享摄像机姿态**：鼠标移动与页面滚动同时驱动 Canvas 消失点与 CSS \`perspective-origin\`。
+2. **Z 轴轨道入场脉冲**：当卡片从远景冲向近景时，线框空间同步亮起由消失点射出的立体导轨。
+3. **景深退让**：打开文章阅读器时，主页面沿 Z 轴退入景深，而阅读面板从深处迎面浮现。`
+        },
+        {
+          id: 'post-minimal-writing',
+          title: '慢思考笔记法：为什么我把博客做成可即时编辑的空间',
+          excerpt: '写作最大的阻力往往来自发布流程本身。把编辑权直接放回阅读现场，想到一句就顺手改写一行。',
+          category: '随笔',
+          tags: ['写作', '个人网站', '工作流'],
+          date: '2026-11-24',
+          tint: 'silver',
+          pinned: false,
+          content: `## 零摩擦编辑体验
+
+在这个页面里，**阅读视图**和**创作视图**只隔着一次点击：
+
+- 点击顶部 **「编辑页面」**，博客名称、主标题、简介、作者信息、个人标签都可以原地修改。
+- 点击 **「+ 写文章」**，在 3D 浮现的 Markdown 编辑器中边写边看实时排版效果。
+- 点击右上角齿轮图标，随时将全部数据导出为 \`JSON\` 备份，或在阅读器中将单篇文章导出为 \`.md\` 文件。
+
+愿这座悬浮于线条空间里的玻璃花园，成为你安放灵感的地方。`
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          theme: parsed.theme || 'dark',
+          profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
+          posts: Array.isArray(parsed.posts) ? parsed.posts : structuredClone(DEFAULT_DATA.posts)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadState();
+    let editMode = false;
+    let currentView = 'articles';
+    let activeCategory = '全部';
+    let searchQuery = '';
+    let activeModalPostId = null;
+    let modalMode = null; // 'read' | 'edit' | 'new'
+
+    const physicsConfig = {
+      elasticity: 1.0,
+      spaceSpeed: 1.0,
+      blur: 22
+    };
+
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!silent) showToast('已自动保存到本地空间');
+      } catch (e) {
+        showToast('本地存储空间不足，建议导出 JSON 备份');
+      }
+    }
+
+    /* ============================================================
+       2. SPRING PHYSICS ENGINE (Real Damped Harmonic Oscillator)
+       ============================================================ */
+    class Spring {
+      constructor(value = 0, stiffness = 210, damping = 18) {
+        this.value = value;
+        this.target = value;
+        this.velocity = 0;
+        this.stiffness = stiffness;
+        this.damping = damping;
+      }
+      set(val) {
+        this.value = val;
+        this.target = val;
+        this.velocity = 0;
+      }
+      impulse(v) {
+        this.velocity += v;
+      }
+      step(dt) {
+        const k = this.stiffness * physicsConfig.elasticity;
+        const c = this.damping * (0.75 + 0.25 / Math.max(0.5, physicsConfig.elasticity));
+        const force = (this.target - this.value) * k;
+        const accel = force - this.velocity * c;
+        this.velocity += accel * dt;
+        this.value += this.velocity * dt;
+        return this.value;
+      }
+      isSettled() {
+        return Math.abs(this.target - this.value) < 0.001 && Math.abs(this.velocity) < 0.001;
+      }
+    }
+
+    /* Global pointer & camera springs */
+    const pointer = {
+      nx: 0, // -1..1
+      ny: 0,
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2
+    };
+    const camSpringX = new Spring(0, 55, 11);
+    const camSpringY = new Spring(0, 55, 11);
+    const worldZSpring = new Spring(0, 120, 16);
+    const worldScaleSpring = new Spring(1, 120, 16);
+    const scrollZSpring = new Spring(0, 80, 14);
+
+    /* ============================================================
+       3. PSEUDO-3D WIREFRAME LINE SPACE (Canvas 2D Engine)
+       ============================================================ */
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+    const hudCoords = document.getElementById('hudCoords');
+
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      cw = Math.max(320, window.innerWidth);
+      ch = Math.max(320, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      canvas.style.width = cw + 'px';
+      canvas.style.height = ch + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(document.documentElement);
+    }
+
+    // Floating wireframe geometric primitives in deep Z space
+    const polyhedra = Array.from({ length: 11 }, (_, i) => {
+      const side = i % 2 === 0 ? -1 : 1;
+      return {
+        x: side * (360 + (i * 117) % 520),
+        y: ((i * 193) % 560) - 280,
+        z: 280 + i * 210,
+        size: 28 + (i % 4) * 16,
+        rx: i * 0.7,
+        ry: i * 1.1,
+        vrx: 0.22 + (i % 3) * 0.14,
+        vry: 0.3 + (i % 4) * 0.11,
+        type: i % 2 === 0 ? 'octa' : 'cube'
+      };
+    });
+
+    // Active 3D emergence laser rails (spawned whenever cards/modals emerge from Z-space)
+    const warpPulses = [];
+    function triggerSpaceWarp(intensity = 1.0) {
+      warpPulses.push({
+        z: 2200,
+        speed: 3200,
+        alpha: 0.85 * intensity
+      });
+    }
+
+    // Geometry definitions
+    const CUBE_VERTS = [
+      [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+      [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+    ];
+    const CUBE_EDGES = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ];
+    const OCTA_VERTS = [
+      [0, 1.35, 0], [0, -1.35, 0],
+      [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
+    ];
+    const OCTA_EDGES = [
+      [0,2],[0,3],[0,4],[0,5],
+      [1,2],[1,3],[1,4],[1,5],
+      [2,4],[4,3],[3,5],[5,2]
+    ];
+
+    let spaceTime = 0;
+
+    function getSpacePalette() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      return isLight
+        ? {
+            gridRgb: '34, 66, 108',
+            accentRgb: '14, 114, 192',
+            horizonRgb: '20, 56, 104',
+            alphaScale: 0.95
+          }
+        : {
+            gridRgb: '148, 206, 252',
+            accentRgb: '132, 236, 214',
+            horizonRgb: '180, 224, 255',
+            alphaScale: 1.0
+          };
+    }
+
+    function project3D(x, y, z, cx, cy, fov) {
+      const denom = fov + z;
+      if (denom <= 10) return null;
+      const s = fov / denom;
+      return { x: cx + x * s, y: cy + y * s, s };
+    }
+
+    function drawWireframeSpace(dt) {
+      spaceTime += dt * physicsConfig.spaceSpeed;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const pal = getSpacePalette();
+      const fov = Math.min(cw, ch) * 0.72 + 240;
+      const camX = camSpringX.value;
+      const camY = camSpringY.value;
+      const scrollDepth = scrollZSpring.value;
+
+      // Dynamic vanishing point responsive to camera & scroll
+      const cx = cw * 0.5 - camX * 125;
+      const cy = ch * 0.44 - camY * 85;
+
+      const maxZ = 2200;
+      const minZ = -180;
+      const zSpan = maxZ - minZ;
+      const zTravel = (spaceTime * 115 + scrollDepth * 0.65) % 200;
+
+      // 1. Floor & Ceiling Perspective Wireframe Planes
+      const planeY = Math.max(250, ch * 0.37);
+      const halfWidth = Math.max(1050, cw * 0.95);
+      const xCols = 14;
+
+      // Longitudinal Z-lines (converging into vanishing point)
+      for (let i = -xCols / 2; i <= xCols / 2; i++) {
+        const wx = (i / (xCols / 2)) * halfWidth - camX * 90;
+        const centerEmphasis = 1 - Math.min(1, Math.abs(i) / (xCols / 2 + 1));
+
+        [-planeY, planeY].forEach((wy) => {
+          const pNear = project3D(wx, wy - camY * 45, minZ, cx, cy, fov);
+          const pFar = project3D(wx, wy - camY * 45, maxZ, cx, cy, fov);
+          if (!pNear || !pFar) return;
+
+          const grad = ctx.createLinearGradient(pNear.x, pNear.y, pFar.x, pFar.y);
+          const nearA = (0.16 + centerEmphasis * 0.14) * pal.alphaScale;
+          grad.addColorStop(0, `rgba(${pal.gridRgb}, ${nearA.toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(${pal.gridRgb}, ${(nearA * 0.45).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${pal.gridRgb}, 0)`);
+
+          ctx.beginPath();
+          ctx.moveTo(pNear.x, pNear.y);
+          ctx.lineTo(pFar.x, pFar.y);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = i === 0 ? 1.25 : 0.9;
+          ctx.stroke();
+        });
+      }
+
+      // Cross-section depth rings & horizontal grid lines advancing forward
+      const zStep = 200;
+      for (let baseZ = 0; baseZ <= maxZ; baseZ += zStep) {
+        let z = baseZ - zTravel;
+        if (z < minZ) z += maxZ + zStep;
+        const depthRatio = 1 - Math.max(0, Math.min(1, (z - minZ) / zSpan));
+        const alpha = Math.pow(depthRatio, 1.45) * 0.28 * pal.alphaScale;
+        if (alpha < 0.01) continue;
+
+        const yTop = -planeY - camY * 45;
+        const yBot = planeY - camY * 45;
+        const xL = -halfWidth - camX * 90;
+        const xR = halfWidth - camX * 90;
+
+        const tl = project3D(xL, yTop, z, cx, cy, fov);
+        const tr = project3D(xR, yTop, z, cx, cy, fov);
+        const bl = project3D(xL, yBot, z, cx, cy, fov);
+        const br = project3D(xR, yBot, z, cx, cy, fov);
+        if (!tl || !tr || !bl || !br) continue;
+
+        ctx.strokeStyle = `rgba(${pal.gridRgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.85 + depthRatio * 0.65;
+
+        // Floor & ceiling cross lines
+        ctx.beginPath();
+        ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
+        ctx.moveTo(bl.x, bl.y); ctx.lineTo(br.x, br.y);
+        ctx.stroke();
+
+        // Outer architectural corridor vertical struts
+        const strutA = alpha * 0.72;
+        ctx.strokeStyle = `rgba(${pal.gridRgb}, ${strutA.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(tl.x, tl.y); ctx.lineTo(bl.x, bl.y);
+        ctx.moveTo(tr.x, tr.y); ctx.lineTo(br.x, br.y);
+        ctx.stroke();
+
+        // Inner spatial frame portal every second ring
+        if ((Math.round(baseZ / zStep) % 2) === 0) {
+          const fw = halfWidth * 0.54;
+          const fh = planeY * 0.78;
+          const ftl = project3D(-fw - camX * 70, -fh - camY * 40, z, cx, cy, fov);
+          const ftr = project3D(fw - camX * 70, -fh - camY * 40, z, cx, cy, fov);
+          const fbl = project3D(-fw - camX * 70, fh - camY * 40, z, cx, cy, fov);
+          const fbr = project3D(fw - camX * 70, fh - camY * 40, z, cx, cy, fov);
+          if (ftl && ftr && fbl && fbr) {
+            ctx.strokeStyle = `rgba(${pal.accentRgb}, ${(alpha * 0.55).toFixed(3)})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(ftl.x, ftl.y);
+            ctx.lineTo(ftr.x, ftr.y);
+            ctx.lineTo(fbr.x, fbr.y);
+            ctx.lineTo(fbl.x, fbl.y);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 2. Horizon Line & Vanishing Point Optical Reticle
+      ctx.strokeStyle = `rgba(${pal.horizonRgb}, ${(0.12 * pal.alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(cw, cy);
+      ctx.stroke();
+
+      // Subtle concentric depth reticle around vanishing point
+      ctx.strokeStyle = `rgba(${pal.accentRgb}, ${(0.22 * pal.alphaScale).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, cy); ctx.lineTo(cx - 8, cy);
+      ctx.moveTo(cx + 8, cy); ctx.lineTo(cx + 28, cy);
+      ctx.moveTo(cx, cy - 28); ctx.lineTo(cx, cy - 8);
+      ctx.moveTo(cx, cy + 8); ctx.lineTo(cx, cy + 28);
+      ctx.stroke();
+
+      // 3. Floating 3D Wireframe Polyhedra in Mid/Deep Space
+      polyhedra.forEach((p) => {
+        p.rx += p.vrx * dt * Math.max(0.25, physicsConfig.spaceSpeed);
+        p.ry += p.vry * dt * Math.max(0.25, physicsConfig.spaceSpeed);
+        let pz = p.z - ((spaceTime * 90 + scrollDepth * 0.5) % 2300);
+        if (pz < 80) pz += 2300;
+
+        const depthRatio = 1 - Math.min(1, pz / 2300);
+        const alpha = Math.pow(depthRatio, 1.3) * 0.34 * pal.alphaScale;
+        if (alpha < 0.015) return;
+
+        const verts = p.type === 'cube' ? CUBE_VERTS : OCTA_VERTS;
+        const edges = p.type === 'cube' ? CUBE_EDGES : OCTA_EDGES;
+        const cosX = Math.cos(p.rx), sinX = Math.sin(p.rx);
+        const cosY = Math.cos(p.ry), sinY = Math.sin(p.ry);
+
+        const projected = verts.map(([vx, vy, vz]) => {
+          // Rotate Y then X
+          const x1 = vx * cosY - vz * sinY;
+          const z1 = vx * sinY + vz * cosY;
+          const y2 = vy * cosX - z1 * sinX;
+          const z2 = vy * sinX + z1 * cosX;
+          return project3D(
+            p.x - camX * 80 + x1 * p.size,
+            p.y - camY * 50 + y2 * p.size,
+            pz + z2 * p.size,
+            cx, cy, fov
+          );
+        });
+
+        ctx.strokeStyle = `rgba(${pal.accentRgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.9 + depthRatio * 0.5;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          const pa = projected[a];
+          const pb = projected[b];
+          if (pa && pb) {
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+          }
+        });
+        ctx.stroke();
+      });
+
+      // 4. 3D Emergence Warp Pulses (luminous rectangular depth wave traveling from horizon toward user)
+      for (let i = warpPulses.length - 1; i >= 0; i--) {
+        const w = warpPulses[i];
+        w.z -= w.speed * dt;
+        w.alpha -= dt * 0.85;
+        if (w.z < -260 || w.alpha <= 0.01) {
+          warpPulses.splice(i, 1);
+          continue;
+        }
+        const fw = halfWidth * 0.62;
+        const fh = planeY * 0.85;
+        const tl = project3D(-fw - camX * 70, -fh - camY * 40, w.z, cx, cy, fov);
+        const tr = project3D(fw - camX * 70, -fh - camY * 40, w.z, cx, cy, fov);
+        const bl = project3D(-fw - camX * 70, fh - camY * 40, w.z, cx, cy, fov);
+        const br = project3D(fw - camX * 70, fh - camY * 40, w.z, cx, cy, fov);
+        if (tl && tr && bl && br) {
+          ctx.strokeStyle = `rgba(${pal.accentRgb}, ${(w.alpha * 0.72).toFixed(3)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(tl.x, tl.y);
+          ctx.lineTo(tr.x, tr.y);
+          ctx.lineTo(br.x, br.y);
+          ctx.lineTo(bl.x, bl.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Perspective guide beams from vanishing point through the pulse corners
+          ctx.strokeStyle = `rgba(${pal.gridRgb}, ${(w.alpha * 0.25).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          [tl, tr, bl, br].forEach((pt) => {
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+      }
+
+      // Sync CSS viewport perspective origin subtly with camera
+      const vp = document.getElementById('spatialViewport');
+      if (vp) {
+        const ox = (50 - camX * 5).toFixed(2);
+        const oy = (42 - camY * 4).toFixed(2);
+        vp.style.perspectiveOrigin = `${ox}% ${oy}%`;
+      }
+
+      // Update HUD telemetry
+      if (hudCoords) {
+        const sx = (camX >= 0 ? '+' : '') + camX.toFixed(2);
+        const sy = (camY >= 0 ? '+' : '') + camY.toFixed(2);
+        const sz = String(Math.round(scrollDepth)).padStart(4, '0');
+        hudCoords.textContent = `SPACE // X: ${sx}  Y: ${sy}  Z: ${sz}`;
+      }
+    }
+
+    /* ============================================================
+       4. SPATIAL 3D CARD CONTROLLER (Elastic Physics + 3D Emergence)
+       ============================================================ */
+    const cardControllers = new Map();
+
+    class SpatialCardController {
+      constructor(el) {
+        this.el = el;
+        this.strength = parseFloat(el.dataset.tiltStrength || '8');
+        this.hovered = false;
+        this.pressed = false;
+        this.dragging = false;
+        this.dragStartX = 0;
+        this.dragStartY = 0;
+        this.hasDragged = false;
+
+        // Springs for 3D pose & elastic deformation
+        this.rx = new Spring(0, 190, 16);
+        this.ry = new Spring(0, 190, 16);
+        this.tx = new Spring(0, 210, 16);
+        this.ty = new Spring(0, 210, 16);
+        this.tz = new Spring(0, 175, 16);
+        this.sx = new Spring(1, 260, 15);
+        this.sy = new Spring(1, 260, 15);
+        this.opacity = new Spring(1, 120, 18);
+
+        this.bindEvents();
+      }
+
+      // Launch this component out of the deep pseudo-3D background space!
+      emergeFromSpace(delayMs = 0) {
+        // Compute starting offset pointing toward screen center (vanishing point)
+        const rect = this.el.getBoundingClientRect();
+        const centerOffsetX = (window.innerWidth * 0.5 - (rect.left + rect.width * 0.5)) * 0.35;
+        const centerOffsetY = (window.innerHeight * 0.42 - (rect.top + rect.height * 0.5)) * 0.28;
+        const sideSign = centerOffsetX >= 0 ? -1 : 1;
+
+        this.tz.set(-880 - Math.min(360, delayMs * 0.5));
+        this.tx.set(centerOffsetX);
+        this.ty.set(centerOffsetY + 60);
+        this.rx.set(22);
+        this.ry.set(sideSign * 16);
+        this.sx.set(0.52);
+        this.sy.set(0.52);
+        this.opacity.set(0);
+
+        this.applyTransform();
+
+        clearTimeout(this._emergeTimer);
+        this._emergeTimer = setTimeout(() => {
+          this.tz.target = 0;
+          this.tx.target = 0;
+          this.ty.target = 0;
+          this.rx.target = 0;
+          this.ry.target = 0;
+          this.sx.target = 1;
+          this.sy.target = 1;
+          this.opacity.target = 1;
+          // Give forward Z-momentum for subtle elastic overshoot out of the 3D space
+          this.tz.impulse(420);
+          this.sx.impulse(0.45);
+          this.sy.impulse(0.32);
+        }, delayMs);
+      }
+
+      bindEvents() {
+        const el = this.el;
+
+        el.addEventListener('pointerenter', () => {
+          this.hovered = true;
+          this.tz.target = this.strength >= 6 ? 22 : 10;
+          el.style.setProperty('--spec-opacity', '0.88');
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          const rect = el.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+
+          // Specular caustic follows pointer
+          el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+
+          if (this.dragging && !editMode) {
+            const dx = e.clientX - this.dragStartX;
+            const dy = e.clientY - this.dragStartY;
+            if (Math.hypot(dx, dy) > 6) this.hasDragged = true;
+            // Elastic rubber-band drag resistance
+            const dampDrag = (v) => Math.sign(v) * Math.min(34, Math.pow(Math.abs(v), 0.72) * 2.2);
+            this.tx.target = dampDrag(dx);
+            this.ty.target = dampDrag(dy);
+            this.ry.target = dampDrag(dx) * 0.45;
+            this.rx.target = -dampDrag(dy) * 0.45;
+            return;
+          }
+
+          // 3D Tilt & Magnetic Pull
+          const nx = (px - 0.5) * 2; // -1..1
+          const ny = (py - 0.5) * 2;
+          this.ry.target = nx * this.strength;
+          this.rx.target = -ny * this.strength * 0.85;
+          this.tx.target = nx * (this.strength * 0.65);
+          this.ty.target = ny * (this.strength * 0.55);
+        });
+
+        el.addEventListener('pointerdown', (e) => {
+          // Don't hijack inputs/editable text/buttons
+          if (e.target.closest('button, input, textarea, select, [contenteditable="true"]')) return;
+          this.pressed = true;
+          this.dragging = true;
+          this.hasDragged = false;
+          this.dragStartX = e.clientX;
+          this.dragStartY = e.clientY;
+
+          // Elastic volume-preserving squash on press!
+          this.tz.target = -12;
+          this.sx.target = 1.024;
+          this.sy.target = 0.972;
+          this.sx.impulse(0.35);
+          this.sy.impulse(-0.35);
+        });
+
+        const release = () => {
+          if (!this.pressed && !this.dragging) return;
+          this.pressed = false;
+          this.dragging = false;
+          // Elastic spring rebound!
+          this.tz.target = this.hovered ? (this.strength >= 6 ? 22 : 10) : 0;
+          this.sx.target = 1;
+          this.sy.target = 1;
+          this.sx.impulse(-0.42);
+          this.sy.impulse(0.48);
+          if (!this.hovered) {
+            this.tx.target = 0;
+            this.ty.target = 0;
+            this.rx.target = 0;
+            this.ry.target = 0;
+          } else {
+            this.tx.target = 0;
+            this.ty.target = 0;
+          }
+        };
+
+        el.addEventListener('pointerup', release);
+        window.addEventListener('pointerup', release);
+
+        el.addEventListener('pointerleave', () => {
+          this.hovered = false;
+          if (!this.dragging) {
+            this.rx.target = 0;
+            this.ry.target = 0;
+            this.tx.target = 0;
+            this.ty.target = 0;
+            this.tz.target = 0;
+            this.sx.target = 1;
+            this.sy.target = 1;
+            el.style.setProperty('--spec-opacity', '0.45');
+          }
+        });
+      }
+
+      step(dt) {
+        this.rx.step(dt);
+        this.ry.step(dt);
+        this.tx.step(dt);
+        this.ty.step(dt);
+        this.tz.step(dt);
+        this.sx.step(dt);
+        this.sy.step(dt);
+        this.opacity.step(dt);
+        this.applyTransform();
+      }
+
+      applyTransform() {
+        // Global camera adds subtle parallax tilt to every card so they feel anchored in the 3D space
+        const camTiltY = camSpringX.value * 2.2;
+        const camTiltX = -camSpringY.value * 1.8;
+
+        const rx = (this.rx.value + camTiltX).toFixed(3);
+        const ry = (this.ry.value + camTiltY).toFixed(3);
+        const tx = this.tx.value.toFixed(2);
+        const ty = this.ty.value.toFixed(2);
+        const tz = this.tz.value.toFixed(2);
+        const sx = Math.max(0.1, this.sx.value).toFixed(4);
+        const sy = Math.max(0.1, this.sy.value).toFixed(4);
+        const op = Math.max(0, Math.min(1, this.opacity.value)).toFixed(3);
+
+        this.el.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(${sx}, ${sy}, 1)`;
+        this.el.style.opacity = op;
+      }
+    }
+
+    function registerSpatialCards(emerge = false, baseDelay = 0) {
+      // Remove stale detached elements
+      for (const [el] of cardControllers) {
+        if (!document.body.contains(el)) cardControllers.delete(el);
+      }
+      const nodes = document.querySelectorAll('.glass-3d[data-spatial-item]');
+      let visibleIndex = 0;
+      nodes.forEach((el) => {
+        if (el.offsetParent === null) return; // hidden view
+        let ctrl = cardControllers.get(el);
+        if (!ctrl) {
+          ctrl = new SpatialCardController(el);
+          cardControllers.set(el, ctrl);
+        }
+        if (emerge) {
+          const customDelay = el.dataset.emergeDelay !== undefined
+            ? parseInt(el.dataset.emergeDelay, 10)
+            : visibleIndex * 85;
+          ctrl.emergeFromSpace(baseDelay + customDelay);
+        }
+        visibleIndex++;
+      });
+    }
+
+    /* Elastic Button Squash-and-Rebound Helper */
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.g-btn, .cat-btn, .nav-tab');
+      if (!btn) return;
+      btn.style.transition = 'transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1)';
+      btn.style.transform = 'scale(0.93, 0.96)';
+    });
+
+    function releaseButtons() {
+      document.querySelectorAll('.g-btn, .cat-btn, .nav-tab').forEach((btn) => {
+        if (btn.style.transform) {
+          btn.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          btn.style.transform = 'scale(1, 1)';
+          setTimeout(() => { btn.style.transform = ''; }, 420);
+        }
+      });
+    }
+    window.addEventListener('pointerup', releaseButtons);
+    window.addEventListener('pointercancel', releaseButtons);
+
+    /* ============================================================
+       5. ELASTIC SLIDING NAV PILL PHYSICS
+       ============================================================ */
+    const navPillEl = document.getElementById('navElasticPill');
+    const navPillX = new Spring(4, 290, 20);
+    const navPillW = new Spring(84, 290, 20);
+
+    function syncNavPill(instant = false) {
+      const activeTab = document.querySelector('.nav-tab.active');
+      if (!activeTab || !navPillEl) return;
+      const targetX = activeTab.offsetLeft;
+      const targetW = activeTab.offsetWidth;
+      if (instant) {
+        navPillX.set(targetX);
+        navPillW.set(targetW);
+      } else {
+        navPillX.target = targetX;
+        navPillW.target = targetW;
+      }
+    }
+
+    /* ============================================================
+       6. MODAL 3D Z-SPACE EMERGENCE PHYSICS
+       ============================================================ */
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const spatialModal = document.getElementById('spatialModal');
+    const spatialWorld = document.getElementById('spatialWorld');
+    const modalHeader = document.getElementById('modalHeader');
+    const modalBody = document.getElementById('modalBody');
+
+    const modalZ = new Spring(-920, 170, 16);
+    const modalRx = new Spring(18, 170, 16);
+    const modalScale = new Spring(0.65, 190, 16);
+    const modalOpacity = new Spring(0, 140, 18);
+    let modalOpen = false;
+
+    function openSpatialModal() {
+      modalOpen = true;
+      modalBackdrop.classList.add('open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => modalBackdrop.classList.add('visible'));
+
+      // Push background world into deeper Z-space
+      spatialWorld.classList.add('receded');
+      worldZSpring.target = -240;
+      worldScaleSpring.target = 0.93;
+
+      // Launch modal from deep wireframe background space!
+      triggerSpaceWarp(1.1);
+      modalZ.set(-960);
+      modalRx.set(20);
+      modalScale.set(0.62);
+      modalOpacity.set(0);
+
+      modalZ.target = 0;
+      modalRx.target = 0;
+      modalScale.target = 1;
+      modalOpacity.target = 1;
+      modalZ.impulse(520);
+    }
+
+    function closeSpatialModal() {
+      if (!modalOpen) return;
+      modalOpen = false;
+      modalBackdrop.classList.remove('visible');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+
+      // Send modal back into deep Z-space & pull world forward
+      modalZ.target = -820;
+      modalRx.target = -14;
+      modalScale.target = 0.68;
+      modalOpacity.target = 0;
+
+      spatialWorld.classList.remove('receded');
+      worldZSpring.target = 0;
+      worldScaleSpring.target = 1;
+
+      setTimeout(() => {
+        if (!modalOpen) {
+          modalBackdrop.classList.remove('open');
+          modalMode = null;
+          activeModalPostId = null;
+        }
+      }, 360);
+    }
+
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeSpatialModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOpen) closeSpatialModal();
+    });
+
+    /* ============================================================
+       7. MAIN 60FPS ANIMATION LOOP
+       ============================================================ */
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+
+      // Camera & scroll springs
+      camSpringX.target = pointer.nx;
+      camSpringY.target = pointer.ny;
+      camSpringX.step(dt);
+      camSpringY.step(dt);
+
+      scrollZSpring.target = window.scrollY;
+      scrollZSpring.step(dt);
+
+      // Draw pseudo-3D wireframe background
+      drawWireframeSpace(dt);
+
+      // World depth transform (when modal opens/closes)
+      const wz = worldZSpring.step(dt);
+      const ws = worldScaleSpring.step(dt);
+      if (Math.abs(wz) > 0.2 || Math.abs(ws - 1) > 0.001) {
+        spatialWorld.style.transform = `translate3d(0, 0, ${wz.toFixed(1)}px) scale(${ws.toFixed(4)})`;
+      } else {
+        spatialWorld.style.transform = '';
+      }
+
+      // Update every 3D glass card
+      cardControllers.forEach((ctrl) => ctrl.step(dt));
+
+      // Elastic Nav Pill stretch-on-velocity
+      const px = navPillX.step(dt);
+      const pw = navPillW.step(dt);
+      const stretch = Math.min(0.18, Math.abs(navPillX.velocity) / 2200);
+      if (navPillEl) {
+        navPillEl.style.transform = `translate3d(${px.toFixed(2)}px, 0, 0) scaleX(${(1 + stretch).toFixed(3)}) scaleY(${(1 - stretch * 0.45).toFixed(3)})`;
+        navPillEl.style.width = `${Math.max(30, pw).toFixed(2)}px`;
+      }
+
+      // Modal 3D emergence transform
+      if (modalBackdrop.classList.contains('open')) {
+        const mz = modalZ.step(dt);
+        const mrx = modalRx.step(dt);
+        const ms = modalScale.step(dt);
+        const mo = Math.max(0, Math.min(1, modalOpacity.step(dt)));
+        spatialModal.style.transform = `translate3d(0, 0, ${mz.toFixed(1)}px) rotateX(${mrx.toFixed(2)}deg) scale(${ms.toFixed(4)})`;
+        spatialModal.style.opacity = mo.toFixed(3);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointer.ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    /* ============================================================
+       8. LIGHTWEIGHT SAFE MARKDOWN RENDERER
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return '<p style="color:var(--ink-muted)">暂无正文内容。</p>';
+      let text = escapeHtml(md);
+
+      // Extract fenced code blocks first
+      const codeBlocks = [];
+      text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = text.split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      const inlineFmt = (s) => s
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ice);text-decoration:underline;">$1</a>');
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          closeLists();
+          continue;
+        }
+        if (/^@@CODEBLOCK_(\d+)@@$/.test(line)) {
+          closeLists();
+          html += line;
+          continue;
+        }
+        if (/^---+$/.test(line)) {
+          closeLists();
+          html += '<hr />';
+          continue;
+        }
+        const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`;
+          continue;
+        }
+        if (line.startsWith('&gt; ')) {
+          closeLists();
+          html += `<blockquote>${inlineFmt(line.slice(5))}</blockquote>`;
+          continue;
+        }
+        const ulMatch = line.match(/^[-*]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inlineFmt(ulMatch[1])}</li>`;
+          continue;
+        }
+        const olMatch = line.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${inlineFmt(olMatch[1])}</li>`;
+          continue;
+        }
+        closeLists();
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+      closeLists();
+
+      codeBlocks.forEach((block, i) => {
+        html = html.replace(`@@CODEBLOCK_${i}@@`, block);
+      });
+      return html;
+    }
+
+    /* ============================================================
+       9. RENDERING UI & INTERACTIONS
+       ============================================================ */
+    function renderProfile() {
+      const p = state.profile;
+      document.querySelectorAll('[data-editable]').forEach((el) => {
+        const key = el.dataset.editable;
+        if (p[key] !== undefined && document.activeElement !== el) {
+          el.textContent = p[key];
+        }
+      });
+
+      // Avatar
+      const orb = document.getElementById('avatarOrb');
+      const hint = '<div class="avatar-hint">更换头像</div>';
+      if (p.avatarImage) {
+        orb.innerHTML = `<img src="${p.avatarImage}" alt="作者头像" />${hint}`;
+      } else {
+        const monogram = (p.avatarText || p.authorName?.slice(0, 1) || 'A');
+        orb.innerHTML = `<span id="avatarFallback">${escapeHtml(monogram)}</span>${hint}`;
+      }
+
+      // Profile tags
+      const tagsEl = document.getElementById('profileTags');
+      tagsEl.innerHTML = (p.tags || []).map((t) => `<span class="tag-chip"># ${escapeHtml(t)}</span>`).join('');
+    }
+
+    function renderStats() {
+      const posts = state.posts;
+      const totalWords = posts.reduce((sum, p) => sum + (p.content || '').replace(/\s+/g, '').length, 0);
+      const cats = new Set(posts.map((p) => p.category || '未分类'));
+      document.getElementById('statPosts').textContent = posts.length;
+      document.getElementById('statWords').textContent = totalWords > 999
+        ? (totalWords / 1000).toFixed(1) + 'k'
+        : totalWords;
+      document.getElementById('statCats').textContent = cats.size;
+    }
+
+    function renderCategories() {
+      const cats = ['全部', ...Array.from(new Set(state.posts.map((p) => p.category || '未分类')))];
+      if (!cats.includes(activeCategory)) activeCategory = '全部';
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = cats.map((cat) => `
+        <button class="cat-btn ${cat === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderPosts(true);
+          triggerSpaceWarp(0.8);
+        });
+      });
+    }
+
+    function buildFeaturedSvg(tint) {
+      const stroke = tint === 'mint' ? '#7ce8cf' : tint === 'amber' ? '#ffd18c' : tint === 'rose' ? '#ff9f9f' : '#8bd3ff';
+      return `
+        <svg viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g stroke="${stroke}" stroke-opacity="0.34" stroke-width="1">
+            <line x1="160" y1="105" x2="20" y2="20" />
+            <line x1="160" y1="105" x2="300" y2="20" />
+            <line x1="160" y1="105" x2="20" y2="190" />
+            <line x1="160" y1="105" x2="300" y2="190" />
+            <rect x="44" y="34" width="232" height="142" rx="10" />
+            <rect x="82" y="56" width="156" height="98" rx="8" stroke-opacity="0.52" />
+            <rect x="118" y="78" width="84" height="54" rx="6" stroke-opacity="0.72" />
+          </g>
+          <polygon points="160,36 220,105 160,174 100,105" stroke="${stroke}" stroke-width="1.5" fill="${stroke}" fill-opacity="0.09" />
+          <polygon points="160,64 196,105 160,146 124,105" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" fill="none" />
+          <circle cx="160" cy="105" r="4" fill="${stroke}" />
+        </svg>
+      `;
+    }
+
+    function renderPosts(emerge = false) {
+      const grid = document.getElementById('postsGrid');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = [...state.posts]
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.date || '').localeCompare(a.date || ''))
+        .filter((post) => {
+          const matchCat = activeCategory === '全部' || post.category === activeCategory;
+          if (!matchCat) return false;
+          if (!q) return true;
+          const hay = `${post.title} ${post.excerpt} ${post.content} ${post.category} ${(post.tags || []).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="glass-3d empty-card" data-spatial-item data-emerge-delay="60" data-tilt-strength="5">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div style="font-size:17px;font-weight:600;">当前空间坐标下暂无匹配文章</div>
+                <div style="color:var(--ink-muted);font-size:14px;">你可以切换分类、清空搜索词，或直接撰写一篇新文章。</div>
+                <button class="g-btn g-btn-primary" id="emptyNewBtn" style="margin-top:6px;">+ 撰写第一篇文章</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('emptyNewBtn')?.addEventListener('click', () => openPostEditor(null));
+        registerSpatialCards(emerge, 20);
+        return;
+      }
+
+      grid.innerHTML = filtered.map((post, idx) => {
+        const isFeatured = idx === 0 && filtered.length >= 2 && activeCategory === '全部' && !q;
+        const readMin = Math.max(1, Math.ceil((post.content || '').replace(/\s+/g, '').length / 320));
+        const tintClass = `tint-${post.tint || 'ice'}`;
+        const tagsHtml = (post.tags || []).map((t) => `<span class="tag-chip"># ${escapeHtml(t)}</span>`).join('');
+
+        return `
+          <article class="glass-3d post-card ${isFeatured ? 'featured' : ''} ${tintClass}"
+                   data-spatial-item
+                   data-emerge-delay="${120 + idx * 85}"
+                   data-tilt-strength="${isFeatured ? 6 : 9.5}"
+                   data-post-id="${escapeHtml(post.id)}">
+            <div class="glass-surface">
+              <div class="liquid-caustics"></div>
+              <div class="glass-specular"></div>
+              <div class="glass-rim"></div>
+              <div class="glass-body">
+                <div style="display:flex;flex-direction:column;gap:12px;height:100%;">
+                  <div class="post-meta-top">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="post-cat-badge">${escapeHtml(post.category || '未分类')}</span>
+                      ${post.pinned ? '<span class="post-pin-badge">PINNED</span>' : ''}
+                    </div>
+                    <span class="post-date">${escapeHtml(post.date || '')} · ${readMin} min</span>
+                  </div>
+
+                  <div>
+                    <h2 class="post-title">${escapeHtml(post.title)}</h2>
+                    <p class="post-excerpt">${escapeHtml(post.excerpt || '')}</p>
+                  </div>
+
+                  <div class="post-bottom">
+                    <div class="post-tags">${tagsHtml}</div>
+                    <span class="post-read-link">进入阅读 →</span>
+                  </div>
+
+                  <div class="card-edit-bar">
+                    <button class="g-btn" data-action="edit" data-id="${escapeHtml(post.id)}">编辑内容</button>
+                    <button class="g-btn" data-action="pin" data-id="${escapeHtml(post.id)}">${post.pinned ? '取消置顶' : '置顶'}</button>
+                    <button class="g-btn" data-action="duplicate" data-id="${escapeHtml(post.id)}">复制</button>
+                    <button class="g-btn g-btn-danger" data-action="delete" data-id="${escapeHtml(post.id)}">删除</button>
+                  </div>
+                </div>
+                ${isFeatured ? `<div class="featured-emblem">${buildFeaturedSvg(post.tint)}</div>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach click handlers on cards and edit-mode action buttons
+      grid.querySelectorAll('.post-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('button[data-action]');
+          if (actionBtn) {
+            e.stopPropagation();
+            handleCardAction(actionBtn.dataset.action, actionBtn.dataset.id);
+            return;
+          }
+          const ctrl = cardControllers.get(card);
+          if (ctrl && ctrl.hasDragged) return; // ignore click right after elastic drag
+          openPostReader(card.dataset.postId);
+        });
+      });
+
+      registerSpatialCards(emerge, 0);
+    }
+
+    function handleCardAction(action, id) {
+      const idx = state.posts.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      const post = state.posts[idx];
+
+      if (action === 'edit') {
+        openPostEditor(id);
+      } else if (action === 'pin') {
+        post.pinned = !post.pinned;
+        saveState();
+        renderPosts(true);
+        triggerSpaceWarp(0.7);
+      } else if (action === 'duplicate') {
+        const copy = {
+          ...structuredClone(post),
+          id: 'post-' + Date.now(),
+          title: post.title + '（副本）',
+          pinned: false,
+          date: new Date().toISOString().slice(0, 10)
+        };
+        state.posts.unshift(copy);
+        saveState();
+        renderAll(true);
+        triggerSpaceWarp(0.9);
+      } else if (action === 'delete') {
+        if (!confirm(`确定删除文章《${post.title}》吗？`)) return;
+        state.posts.splice(idx, 1);
+        saveState();
+        renderAll(true);
+        showToast('文章已移出空间');
+      }
+    }
+
+    /* ============================================================
+       10. ARTICLE READER & LIVE MARKDOWN EDITOR (3D Modal)
+       ============================================================ */
+    function openPostReader(id) {
+      const post = state.posts.find((p) => p.id === id);
+      if (!post) return;
+      activeModalPostId = id;
+      modalMode = 'read';
+
+      const readMin = Math.max(1, Math.ceil((post.content || '').replace(/\s+/g, '').length / 320));
+      modalHeader.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="post-cat-badge">${escapeHtml(post.category || '未分类')}</span>
+          <span class="post-date">${escapeHtml(post.date || '')} · 约 ${readMin} 分钟阅读</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="g-btn g-btn-primary" id="modalEditPostBtn">编辑此文</button>
+          <button class="g-btn" id="modalExportMdBtn">导出 .md</button>
+          <button class="g-btn g-btn-icon" id="modalCloseBtn" title="关闭">✕</button>
+        </div>
+      `;
+
+      const tagsHtml = (post.tags || []).map((t) => `<span class="tag-chip"># ${escapeHtml(t)}</span>`).join('');
+      modalBody.innerHTML = `
+        <h1 class="article-reader-title">${escapeHtml(post.title)}</h1>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">${tagsHtml}</div>
+        ${post.excerpt ? `<p style="font-size:15px;color:var(--ink-muted);padding:12px 16px;border-radius:14px;background:var(--pill-bg);border:1px solid var(--input-border);margin:0 0 18px;">${escapeHtml(post.excerpt)}</p>` : ''}
+        <div class="article-prose">${renderMarkdown(post.content)}</div>
+      `;
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeSpatialModal);
+      document.getElementById('modalEditPostBtn').addEventListener('click', () => openPostEditor(id, true));
+      document.getElementById('modalExportMdBtn').addEventListener('click', () => exportPostMarkdown(post));
+
+      openSpatialModal();
+    }
+
+    function openPostEditor(id = null, alreadyOpen = false) {
+      const existing = id ? state.posts.find((p) => p.id === id) : null;
+      activeModalPostId = existing ? existing.id : null;
+      modalMode = existing ? 'edit' : 'new';
+
+      const draft = existing ? structuredClone(existing) : {
+        id: 'post-' + Date.now(),
+        title: '',
+        excerpt: '',
+        category: '思考笔记',
+        tags: ['空间笔记'],
+        date: new Date().toISOString().slice(0, 10),
+        tint: 'ice',
+        pinned: false,
+        content: '## 新想法\n\n在这里使用 **Markdown** 开始写作...\n\n- 支持标题、引用、列表与代码块\n- 右侧可实时预览流体玻璃排版效果\n'
+      };
+
+      let selectedTint = draft.tint || 'ice';
+      let splitPreview = true;
+
+      modalHeader.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <strong style="font-size:15px;">${existing ? '编辑空间文章' : '新建空间文章'}</strong>
+          <span class="post-date" style="font-size:11.5px;">MARKDOWN LIVE STUDIO</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${existing ? '<button class="g-btn g-btn-danger" id="edDeleteBtn">删除</button>' : ''}
+          <button class="g-btn g-btn-primary" id="edSaveBtn">保存并发布</button>
+          <button class="g-btn g-btn-icon" id="modalCloseBtn" title="关闭">✕</button>
+        </div>
+      `;
+
+      const swatches = [
+        { id: 'ice', color: '#8bd3ff', label: '冰川蓝' },
+        { id: 'mint', color: '#7ce8cf', label: '极光碧' },
+        { id: 'amber', color: '#ffd18c', label: '暖珀光' },
+        { id: 'rose', color: '#ff9f9f', label: '绯霞光' },
+        { id: 'silver', color: '#dce9f5', label: '光学银' }
+      ];
+
+      modalBody.innerHTML = `
+        <div class="editor-grid">
+          <div class="field-group full">
+            <label class="field-label" for="edTitle">文章标题</label>
+            <input class="glass-input" id="edTitle" type="text" placeholder="输入引人注目的文章标题..." value="${escapeHtml(draft.title)}" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="edCategory">分类分区</label>
+            <input class="glass-input" id="edCategory" type="text" placeholder="例如：设计工程 / 随笔" value="${escapeHtml(draft.category)}" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="edDate">发布日期</label>
+            <input class="glass-input" id="edDate" type="date" value="${escapeHtml(draft.date)}" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="edTags">标签（使用逗号分隔）</label>
+            <input class="glass-input" id="edTags" type="text" placeholder="例如：CSS 3D, 随笔, 物理动效" value="${escapeHtml((draft.tags || []).join(', '))}" />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">玻璃折射光晕色 & 置顶</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;flex-wrap:wrap;">
+              <div class="tint-swatches" id="edSwatches">
+                ${swatches.map((s) => `
+                  <button type="button" class="swatch-btn ${selectedTint === s.id ? 'active' : ''}"
+                          data-tint="${s.id}" title="${s.label}"
+                          style="background:${s.color};"></button>
+                `).join('')}
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-secondary);cursor:pointer;">
+                <input type="checkbox" id="edPinned" ${draft.pinned ? 'checked' : ''} style="accent-color:var(--accent-ice);" />
+                置顶展示
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group full">
+            <label class="field-label" for="edExcerpt">内容摘要（显示在卡片上）</label>
+            <input class="glass-input" id="edExcerpt" type="text" placeholder="一两句话概括这篇笔记的核心观点..." value="${escapeHtml(draft.excerpt)}" />
+          </div>
+        </div>
+
+        <div class="editor-toolbar">
+          <div class="md-btns">
+            <button type="button" class="md-btn" data-md="h2">H2</button>
+            <button type="button" class="md-btn" data-md="bold">B</button>
+            <button type="button" class="md-btn" data-md="italic">I</button>
+            <button type="button" class="md-btn" data-md="quote">引用</button>
+            <button type="button" class="md-btn" data-md="code">代码块</button>
+            <button type="button" class="md-btn" data-md="list">列表</button>
+          </div>
+          <button type="button" class="g-btn" id="edTogglePreview" style="padding:5px 11px;font-size:12px;">隐藏实时预览</button>
+        </div>
+
+        <div class="editor-split" id="edSplit">
+          <textarea class="glass-textarea editor-textarea" id="edContent" placeholder="使用 Markdown 撰写正文...">${escapeHtml(draft.content)}</textarea>
+          <div class="editor-preview-pane article-prose" id="edPreview" style="margin-top:0;font-size:14.5px;"></div>
+        </div>
+      `;
+
+      const edContent = document.getElementById('edContent');
+      const edPreview = document.getElementById('edPreview');
+      const edSplit = document.getElementById('edSplit');
+      const updatePreview = () => { edPreview.innerHTML = renderMarkdown(edContent.value); };
+      updatePreview();
+      edContent.addEventListener('input', updatePreview);
+
+      document.getElementById('edTogglePreview').addEventListener('click', (e) => {
+        splitPreview = !splitPreview;
+        edSplit.classList.toggle('write-only', !splitPreview);
+        e.currentTarget.textContent = splitPreview ? '隐藏实时预览' : '开启分栏预览';
+      });
+
+      document.getElementById('edSwatches').querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTint = btn.dataset.tint;
+          document.querySelectorAll('#edSwatches .swatch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      // Markdown quick insert buttons
+      modalBody.querySelectorAll('.md-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const start = edContent.selectionStart;
+          const end = edContent.selectionEnd;
+          const sel = edContent.value.slice(start, end) || '文本';
+          const snippets = {
+            h2: `\n## ${sel}\n`,
+            bold: `**${sel}**`,
+            italic: `*${sel}*`,
+            quote: `\n> ${sel}\n`,
+            code: `\n\`\`\`js\n${sel}\n\`\`\`\n`,
+            list: `\n- ${sel}\n- 下一项\n`
+          };
+          const ins = snippets[btn.dataset.md] || sel;
+          edContent.setRangeText(ins, start, end, 'end');
+          edContent.focus();
+          updatePreview();
+        });
+      });
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeSpatialModal);
+
+      document.getElementById('edSaveBtn').addEventListener('click', () => {
+        const title = document.getElementById('edTitle').value.trim();
+        if (!title) {
+          showToast('请先填写文章标题');
+          document.getElementById('edTitle').focus();
+          return;
+        }
+        const tagsRaw = document.getElementById('edTags').value;
+        const parsedTags = tagsRaw.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+        const bodyText = edContent.value;
+        const autoExcerpt = bodyText.replace(/[#>*`\-\n]+/g, ' ').trim().slice(0, 96);
+
+        const record = {
+          id: draft.id,
+          title,
+          excerpt: document.getElementById('edExcerpt').value.trim() || autoExcerpt,
+          category: document.getElementById('edCategory').value.trim() || '未分类',
+          tags: parsedTags.length ? parsedTags : ['随笔'],
+          date: document.getElementById('edDate').value || new Date().toISOString().slice(0, 10),
+          tint: selectedTint,
+          pinned: document.getElementById('edPinned').checked,
+          content: bodyText
+        };
+
+        if (existing) {
+          const idx = state.posts.findIndex((p) => p.id === existing.id);
+          if (idx !== -1) state.posts[idx] = record;
+        } else {
+          state.posts.unshift(record);
+        }
+
+        saveState(true);
+        closeSpatialModal();
+        switchView('articles', false);
+        renderAll(true);
+        triggerSpaceWarp(1.2);
+        showToast(existing ? '文章已更新并重塑入场' : '新文章已从 3D 空间发布');
+      });
+
+      document.getElementById('edDeleteBtn')?.addEventListener('click', () => {
+        if (!confirm(`确定删除文章《${draft.title}》吗？`)) return;
+        state.posts = state.posts.filter((p) => p.id !== draft.id);
+        saveState(true);
+        closeSpatialModal();
+        renderAll(true);
+        showToast('文章已删除');
+      });
+
+      if (!alreadyOpen) {
+        openSpatialModal();
+      } else {
+        // Elastic pulse when switching from reader -> editor inside modal
+        modalZ.impulse(280);
+        modalScale.impulse(0.28);
+      }
+    }
+
+    function exportPostMarkdown(post) {
+      const md = `---\ntitle: ${post.title}\ndate: ${post.date}\ncategory: ${post.category}\ntags: [${(post.tags || []).join(', ')}]\n---\n\n${post.content}\n`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${post.title.replace(/[\\/:*?"<>|]/g, '_')}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 Markdown 文件');
+    }
+
+    /* ============================================================
+       11. INLINE EDIT MODE, VIEW SWITCHING, THEME & BACKUP
+       ============================================================ */
+    function setEditMode(enabled) {
+      editMode = enabled;
+      document.body.classList.toggle('edit-mode', editMode);
+      const btn = document.getElementById('btnEditMode');
+      btn.classList.toggle('g-btn-active', editMode);
+      document.getElementById('editModeLabel').textContent = editMode ? '退出编辑' : '编辑页面';
+
+      document.querySelectorAll('[data-editable]').forEach((el) => {
+        el.setAttribute('contenteditable', editMode ? 'true' : 'false');
+      });
+
+      if (editMode) {
+        showToast('已进入编辑模式：可直接点击文字、头像或卡片按钮修改');
+      } else {
+        saveState();
+      }
+    }
+
+    // Save inline contenteditable changes automatically on blur/input
+    document.querySelectorAll('[data-editable]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const key = el.dataset.editable;
+        state.profile[key] = el.textContent;
+        saveState(true);
+      });
+      el.addEventListener('blur', () => {
+        if (editMode) showToast('页面修改已自动保存');
+      });
+    });
+
+    // Avatar upload in edit mode
+    document.getElementById('avatarOrb').addEventListener('click', () => {
+      if (!editMode) {
+        showToast('开启「编辑页面」后点击头像即可上传图片');
+        return;
+      }
+      document.getElementById('avatarUploadInput').click();
+    });
+
+    document.getElementById('avatarUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.profile.avatarImage = String(reader.result);
+        renderProfile();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // Edit profile tags prompt
+    document.getElementById('btnEditTags').addEventListener('click', () => {
+      const current = (state.profile.tags || []).join(', ');
+      const next = prompt('请输入个人标签（用逗号分隔）：', current);
+      if (next === null) return;
+      state.profile.tags = next.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+      renderProfile();
+      saveState();
+    });
+
+    // View tabs switching with 3D spatial emergence
+    function switchView(view, emerge = true) {
+      currentView = view;
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        const isActive = tab.dataset.view === view;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+      syncNavPill(false);
+
+      document.getElementById('viewArticles').style.display = view === 'articles' ? 'block' : 'none';
+      document.getElementById('viewAbout').style.display = view === 'about' ? 'block' : 'none';
+
+      if (emerge) {
+        triggerSpaceWarp(0.95);
+        registerSpatialCards(true, 10);
+      }
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.view !== currentView) switchView(tab.dataset.view, true);
+      });
+    });
+
+    // Theme switching (Dark / Light Optical Space)
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'light') {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      } else {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      }
+      saveState(true);
+    }
+
+    // Export / Import JSON Backup
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aether-blog-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('整站配置与文章已导出为 JSON');
+    }
+
+    document.getElementById('jsonImportInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result));
+          if (!imported.profile || !Array.isArray(imported.posts)) {
+            throw new Error('invalid');
+          }
+          state = {
+            theme: imported.theme || state.theme,
+            profile: { ...DEFAULT_DATA.profile, ...imported.profile },
+            posts: imported.posts
+          };
+          applyTheme(state.theme);
+          saveState(true);
+          renderAll(true);
+          triggerSpaceWarp(1.2);
+          showToast('备份已成功导入并重构空间');
+        } catch {
+          showToast('导入失败：JSON 文件格式不正确');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Toast notification
+    function showToast(msg) {
+      const host = document.getElementById('toastHost');
+      const pill = document.createElement('div');
+      pill.className = 'toast-pill';
+      pill.textContent = msg;
+      host.appendChild(pill);
+      setTimeout(() => {
+        pill.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        pill.style.opacity = '0';
+        pill.style.transform = 'translateY(10px) scale(0.92)';
+        setTimeout(() => pill.remove(), 320);
+      }, 2400);
+    }
+
+    // Replay 3D Emergence from background space
+    function replaySpatialEmergence() {
+      triggerSpaceWarp(1.3);
+      registerSpatialCards(true, 30);
+      showToast('组件正从伪 3D 线框空间重构浮现');
+    }
+
+    /* ============================================================
+       12. WIRE UP CONTROLS & BOOTSTRAP
+       ============================================================ */
+    document.getElementById('btnNewPost').addEventListener('click', () => openPostEditor(null));
+    document.getElementById('heroWriteBtn').addEventListener('click', () => openPostEditor(null));
+    document.getElementById('btnEditMode').addEventListener('click', () => setEditMode(!editMode));
+    document.getElementById('btnFinishEdit').addEventListener('click', () => setEditMode(false));
+    document.getElementById('btnReplayEmerge').addEventListener('click', replaySpatialEmergence);
+    document.getElementById('heroReplayBtn').addEventListener('click', replaySpatialEmergence);
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      triggerSpaceWarp(0.75);
+      showToast(state.theme === 'dark' ? '已切换至暗色光学空间' : '已切换至亮色光学空间');
+    });
+
+    // Settings popover
+    const settingsPopover = document.getElementById('settingsPopover');
+    document.getElementById('btnSettings').addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsPopover.classList.toggle('open');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      settingsPopover.classList.remove('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (settingsPopover.classList.contains('open') && !e.target.closest('#settingsPopover, #btnSettings')) {
+        settingsPopover.classList.remove('open');
+      }
+    });
+
+    document.getElementById('rangeElasticity').addEventListener('input', (e) => {
+      physicsConfig.elasticity = parseFloat(e.target.value);
+      document.getElementById('valElasticity').textContent = physicsConfig.elasticity.toFixed(1) + 'x';
+    });
+    document.getElementById('rangeSpaceSpeed').addEventListener('input', (e) => {
+      physicsConfig.spaceSpeed = parseFloat(e.target.value);
+      document.getElementById('valSpaceSpeed').textContent = physicsConfig.spaceSpeed.toFixed(1) + 'x';
+    });
+    document.getElementById('rangeBlur').addEventListener('input', (e) => {
+      physicsConfig.blur = parseInt(e.target.value, 10);
+      document.documentElement.style.setProperty('--glass-blur', physicsConfig.blur + 'px');
+      document.getElementById('valBlur').textContent = physicsConfig.blur + 'px';
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+    document.getElementById('aboutExportBtn').addEventListener('click', exportJsonBackup);
+    document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('jsonImportInput').click());
+    document.getElementById('aboutImportBtn').addEventListener('click', () => document.getElementById('jsonImportInput').click());
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      if (!confirm('将清空本地修改并恢复为默认示例文章与简介，是否继续？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_DATA);
+      applyTheme(state.theme);
+      renderAll(true);
+      triggerSpaceWarp(1.2);
+      settingsPopover.classList.remove('open');
+      showToast('已恢复默认示例空间');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderPosts(false);
+    });
+
+    // Listen to host themechange events if embedded inside Antigravity viewer
+    window.addEventListener('themechange', () => {
+      const hostLight = document.documentElement.classList.contains('light');
+      applyTheme(hostLight ? 'light' : 'dark');
+    });
+
+    function renderAll(emerge = false) {
+      renderProfile();
+      renderStats();
+      renderCategories();
+      renderPosts(emerge);
+    }
+
+    // Initial boot: apply theme, render DOM, launch 3D spatial emergence!
+    applyTheme(state.theme);
+    renderAll(false);
+    requestAnimationFrame(() => {
+      syncNavPill(true);
+      triggerSpaceWarp(1.3);
+      registerSpatialCards(true, 40);
+      requestAnimationFrame(tick);
+    });
+    window.addEventListener('resize', () => syncNavPill(true));
+  </script>
+</body>
+</html>
