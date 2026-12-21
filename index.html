@@ -3,990 +3,882 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER // 白境线框空间 · 可编辑个人博客</title>
-  <meta name="description" content="纯白伪3D黑色线条空间中的可编辑个人博客：单节点纵深过渡、流体玻璃、弹簧弹性交互、颜料泼洒、3D拼图与个性点缀。" />
+  <title>白境美术馆 · 个人空间博客</title>
+  <meta name="description" content="纯白现代美术馆拱廊伪3D空间中的可编辑个人博客：自然上下滚动浏览、真实颜料泼洒、实体透明拼图、画架玻璃画布、透明黑胶唱片与玻璃便签夹。" />
   <style>
-    /* ============================================================
-       DESIGN TOKENS — Pure Architectural White Space + Crisp Black Ink
-       ============================================================ */
     :root {
-      --bg-white: #f8f9fb;
-      --ink-black: #111419;
-      --ink-body: #323946;
-      --ink-muted: #6c7687;
-      --hairline: rgba(17, 20, 25, 0.14);
+      --bg-gallery: #fcfcfd;
+      --ink: #14171d;
+      --ink-soft: #4c5564;
+      --ink-faint: #8a93a2;
+      --line: rgba(20, 23, 29, 0.12);
 
-      /* Vibrant Gallery Accent Palette (点缀 & 颜料泼洒) */
-      --accent-vermilion: #eb432a;
-      --accent-cobalt: #1a56ff;
-      --accent-cadmium: #f0b100;
-      --accent-emerald: #00a376;
-      --accent-coral: #ff6b6b;
+      /* Gallery Paint Pigments */
+      --paint-red: #e23d28;
+      --paint-blue: #1a4fff;
+      --paint-yellow: #eab000;
+      --paint-green: #0b966b;
+      --paint-ink: #181c24;
 
-      /* Optimized High-FPS Liquid Glass on White */
+      /* Crisp High-FPS Liquid Glass */
       --glass-bg: linear-gradient(
-        140deg,
-        rgba(255, 255, 255, 0.76) 0%,
-        rgba(246, 249, 255, 0.56) 52%,
-        rgba(255, 255, 255, 0.72) 100%
+        138deg,
+        rgba(255, 255, 255, 0.74) 0%,
+        rgba(246, 249, 253, 0.50) 52%,
+        rgba(255, 255, 255, 0.68) 100%
       );
-      --glass-border: rgba(255, 255, 255, 0.92);
-      --glass-outer-stroke: rgba(17, 20, 25, 0.13);
+      --glass-rim: rgba(255, 255, 255, 0.94);
+      --glass-stroke: rgba(20, 23, 29, 0.14);
       --glass-shadow:
-        0 22px 48px -18px rgba(17, 24, 39, 0.16),
-        0 6px 18px -6px rgba(17, 24, 39, 0.08);
-      --glass-blur: 10px;
-
+        0 26px 52px -20px rgba(15, 23, 42, 0.16),
+        0 6px 18px -6px rgba(15, 23, 42, 0.08);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      --radius-xl: 26px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    html, body {
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-gallery);
+    }
+
+    body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      min-height: 640px;
-      overflow: hidden;
-      background: var(--bg-white);
-      color: var(--ink-black);
+      background: var(--bg-gallery);
+      color: var(--ink);
       font-family: var(--font-sans);
       font-size: 15px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    /* Fullscreen White Pseudo-3D Black-Line + Paint Splatter Canvas */
-    #spaceCanvas {
+    /* Fullscreen White Architectural Arched Gallery + Real Paint Puddles Canvas */
+    #galleryCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
-      display: block;
+      z-index: 0;
       pointer-events: none;
+      display: block;
     }
 
-    /* ============================================================
-       MINIMAL FLOATING CHROME (Leaves White 3D Space Wide Open!)
-       ============================================================ */
-    .top-chrome {
+    /* Minimal Top Navigation — Quiet, Clean, Zero Clutter */
+    .top-bar {
       position: fixed;
-      top: 18px;
-      left: 22px;
-      right: 22px;
+      top: 20px;
+      left: 26px;
+      right: 26px;
       z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
       pointer-events: none;
     }
 
-    .chrome-pill {
+    .top-brand {
       pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.68);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(17, 20, 25, 0.12);
-      box-shadow: 0 8px 24px -10px rgba(17, 20, 25, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(20, 23, 29, 0.1);
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent-vermilion);
-      box-shadow: 0 0 0 3px rgba(235, 67, 42, 0.16);
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-weight: 700;
-      font-size: 13.5px;
-      letter-spacing: 0.08em;
-      color: var(--ink-black);
-    }
-
-    .brand-node-tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-      padding-left: 8px;
-      border-left: 1px solid var(--hairline);
-    }
-
-    .chrome-actions {
+    .top-actions {
       pointer-events: auto;
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
     }
 
-    /* Crisp Elastic Liquid Glass Buttons */
-    .btn {
+    .pill-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(17, 20, 25, 0.14);
+      border: 1px solid rgba(20, 23, 29, 0.14);
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      color: var(--ink-black);
+      color: var(--ink);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 18px -8px rgba(17, 20, 25, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
-      white-space: nowrap;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.14), inset 0 1px 0 #fff;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
       user-select: none;
+      white-space: nowrap;
     }
-
-    .btn:hover {
-      background: rgba(255, 255, 255, 0.96);
-      border-color: rgba(17, 20, 25, 0.3);
+    .pill-btn:hover {
+      background: #fff;
+      border-color: rgba(20, 23, 29, 0.32);
       transform: translateY(-1.5px) scale(1.02);
     }
-
-    .btn:active {
+    .pill-btn:active {
       transform: scale(0.93, 0.96);
       transition-duration: 0.08s;
     }
-
-    .btn-dark {
-      background: var(--ink-black);
+    .pill-btn.solid {
+      background: var(--ink);
       color: #fff;
-      border-color: var(--ink-black);
-      box-shadow: 0 10px 24px -10px rgba(17, 20, 25, 0.45);
+      border-color: var(--ink);
     }
-    .btn-dark:hover {
-      background: #222730;
-      border-color: #222730;
-      color: #fff;
+    .pill-btn.solid:hover { background: #262b35; }
+    .pill-btn.active {
+      background: rgba(26, 79, 255, 0.1);
+      color: var(--paint-blue);
+      border-color: var(--paint-blue);
     }
-
-    .btn-accent {
-      background: var(--accent-vermilion);
-      color: #fff;
-      border-color: var(--accent-vermilion);
+    .pill-btn.danger {
+      color: var(--paint-red);
+      border-color: rgba(226, 61, 40, 0.32);
     }
-    .btn-accent:hover {
-      background: #d8371f;
-      border-color: #d8371f;
-      color: #fff;
-    }
-
-    .btn-active {
-      background: rgba(26, 86, 255, 0.12);
-      border-color: var(--accent-cobalt);
-      color: var(--accent-cobalt);
-    }
-
-    .btn-danger {
-      color: var(--accent-vermilion);
-      border-color: rgba(235, 67, 42, 0.32);
-    }
-
-    .btn-sm {
-      padding: 5px 11px;
+    .pill-btn.sm {
+      padding: 6px 12px;
       font-size: 12px;
     }
 
-    /* Right-Edge Architectural Depth Rail */
-    .depth-rail {
+    /* Quiet Vertical Progress Indicator on Right Edge */
+    .scroll-dots {
       position: fixed;
-      right: 20px;
+      right: 22px;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .rail-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      border: none;
-      padding: 4px 2px;
-      cursor: pointer;
-      color: var(--ink-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      transition: color 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .rail-item:hover {
-      color: var(--ink-black);
-      transform: translateX(-2px);
-    }
-
-    .rail-label {
-      opacity: 0;
-      transform: translateX(6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      pointer-events: none;
-    }
-
-    .rail-item:hover .rail-label,
-    .rail-item.active .rail-label {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .rail-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      border: 1.5px solid var(--ink-black);
-      background: #fff;
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .rail-item.active .rail-dot {
-      background: var(--accent-vermilion);
-      border-color: var(--accent-vermilion);
-      transform: scale(1.45);
-    }
-
-    .rail-item.active {
-      color: var(--ink-black);
-      font-weight: 700;
-    }
-
-    /* Bottom Scroll Cue & Node Step Controls */
-    .bottom-chrome {
-      position: fixed;
-      bottom: 18px;
-      left: 22px;
-      right: 22px;
       z-index: 35;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-
-    .hud-meta {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      background: rgba(255, 255, 255, 0.66);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(17, 20, 25, 0.08);
-    }
-
-    .scroll-cue {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-black);
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(17, 20, 25, 0.14);
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px -10px rgba(17, 20, 25, 0.16);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .scroll-cue:hover { transform: translateY(-2px); }
-
-    /* ============================================================
-       SINGLE-NODE 3D SPATIAL STAGE (Leaves White 3D Space Visible!)
-       ============================================================ */
-    .stage-3d {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      perspective: 1250px;
-      perspective-origin: 50% 48%;
-      display: grid;
-      place-items: center;
-      padding: 74px 72px 68px;
-      pointer-events: none;
-    }
-
-    .spatial-node {
-      position: absolute;
-      width: min(760px, calc(100vw - 120px));
-      max-height: calc(100vh - 156px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transform-style: preserve-3d;
-      will-change: transform, opacity;
-      pointer-events: none;
-    }
-
-    .spatial-node.mounted {
-      display: flex;
-    }
-
-    .spatial-node.interactive {
-      pointer-events: auto;
-    }
-
-    /* ============================================================
-       OPTIMIZED LIQUID GLASS 3D VESSEL (Fast GPU Compositing!)
-       ============================================================ */
-    .glass-vessel {
-      position: relative;
-      width: 100%;
-      border-radius: var(--radius-xl);
-      transform-style: preserve-3d;
-      will-change: transform;
-      user-select: none;
-    }
-
-    .glass-vessel [contenteditable="true"],
-    .glass-vessel input,
-    .glass-vessel textarea,
-    .glass-vessel .selectable {
-      user-select: text;
-    }
-
-    /* Crisp pseudo-3D depth plate behind glass (visible thickness on tilt) */
-    .glass-vessel::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: inherit;
-      background: rgba(17, 20, 25, 0.045);
-      border: 1px solid rgba(17, 20, 25, 0.14);
-      transform: translateZ(-14px);
-      pointer-events: none;
-    }
-
-    .glass-pane {
-      position: relative;
-      border-radius: inherit;
-      background: var(--glass-bg);
-      backdrop-filter: blur(var(--glass-blur)) saturate(145%);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
-      border: 1.5px solid var(--glass-border);
-      outline: 1px solid var(--glass-outer-stroke);
-      box-shadow:
-        var(--glass-shadow),
-        inset 0 2px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -2px 4px rgba(17, 24, 39, 0.05);
-      overflow: hidden;
-      transform-style: preserve-3d;
-    }
-
-    /* Fast Pointer-Tracked Specular Glass Sheen (Zero SVG Filter Lag!) */
-    .glass-sheen {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      background: radial-gradient(
-        340px circle at var(--mx, 28%) var(--my, 20%),
-        rgba(255, 255, 255, 0.85) 0%,
-        rgba(235, 245, 255, 0.25) 36%,
-        transparent 68%
-      );
-      opacity: var(--sheen-op, 0.55);
-      transition: opacity 0.25s ease;
-    }
-
-    .glass-content {
-      position: relative;
-      z-index: 2;
-      transform: translateZ(14px);
-      transform-style: preserve-3d;
-    }
-
-    /* ============================================================
-       ARTISTIC ACCENTS (点缀 — Architectural Marks & Ink Stamps)
-       ============================================================ */
-    .accent-mark {
-      position: absolute;
-      pointer-events: none;
-      z-index: 5;
-      transform: translateZ(26px);
-      font-family: var(--font-mono);
-      user-select: none;
-    }
-
-    .stamp-seal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 9px;
-      border-radius: 6px;
-      border: 1.5px solid var(--accent-vermilion);
-      color: var(--accent-vermilion);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      background: rgba(255, 255, 255, 0.85);
-      transform: translateZ(26px) rotate(-4deg);
-    }
-
-    .corner-cross {
-      width: 14px;
-      height: 14px;
-      position: absolute;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0.55;
-    }
-    .corner-cross::before,
-    .corner-cross::after {
-      content: "";
-      position: absolute;
-      background: var(--ink-black);
-    }
-    .corner-cross::before { width: 14px; height: 1.5px; top: 6.25px; left: 0; }
-    .corner-cross::after { height: 14px; width: 1.5px; left: 6.25px; top: 0; }
-
-    .accent-ribbon-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    /* Inline editable visual affordance */
-    body.edit-mode [data-editable] {
-      outline: 1.5px dashed var(--accent-cobalt);
-      outline-offset: 4px;
-      border-radius: 8px;
-      background: rgba(26, 86, 255, 0.05);
-      cursor: text;
-    }
-    body.edit-mode [data-editable]:focus {
-      outline-style: solid;
-      background: rgba(26, 86, 255, 0.09);
-    }
-
-    /* ============================================================
-       NODE 01: SCULPTURAL HERO MONOLITH (Compact, Airy, High Craft)
-       ============================================================ */
-    .hero-inner {
-      padding: 38px 42px 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .node-kicker {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.12em;
-      color: var(--ink-muted);
-    }
-
-    .kicker-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hero-h1 {
-      margin: 2px 0 4px;
-      font-size: clamp(28px, 4.2vw, 44px);
-      line-height: 1.16;
-      letter-spacing: -0.03em;
-      font-weight: 800;
-      color: var(--ink-black);
-    }
-
-    .hero-sub {
-      margin: 0;
-      font-size: 15.5px;
-      line-height: 1.75;
-      color: var(--ink-body);
-      max-width: 52ch;
-    }
-
-    .hero-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding-top: 18px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .hero-author-mini {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .mini-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--ink-black);
-      color: #fff;
-      font-weight: 700;
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      cursor: pointer;
-      border: 2px solid #fff;
-      box-shadow: 0 8px 20px -6px rgba(17, 20, 25, 0.28);
-      flex-shrink: 0;
-    }
-
-    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* ============================================================
-       NODE 02: INTERACTIVE 3D LIQUID-GLASS JIGSAW PUZZLE (拼图节点)
-       ============================================================ */
-    .jigsaw-stage {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      transform-style: preserve-3d;
-    }
-
-    .jigsaw-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .jigsaw-grid {
-      position: relative;
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      transform-style: preserve-3d;
-    }
-
-    .puzzle-piece {
-      position: relative;
-      min-height: 148px;
-      padding: 20px 18px 18px;
-      border-radius: 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(var(--glass-blur)) saturate(145%);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.94);
-      outline: 1px solid rgba(17, 20, 25, 0.13);
-      box-shadow: var(--glass-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.96);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: box-shadow 0.25s ease, outline-color 0.25s ease;
-    }
-
-    /* Real Jigsaw Tab Connectors on Edges */
-    .puzzle-piece::after {
-      content: "";
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(17, 20, 25, 0.15);
-      box-shadow: inset 0 1px 0 #fff;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .puzzle-piece[data-tab="right"]::after { right: -12px; top: 50%; transform: translateY(-50%); }
-    .puzzle-piece[data-tab="bottom"]::after { bottom: -12px; left: 50%; transform: translateX(-50%); }
-    .puzzle-piece[data-tab="left"]::after { left: -12px; top: 50%; transform: translateY(-50%); }
-    .puzzle-piece[data-tab="top"]::after { top: -12px; left: 50%; transform: translateX(-50%); }
-
-    .puzzle-piece:hover {
-      outline-color: rgba(17, 20, 25, 0.34);
-      box-shadow: 0 28px 50px -16px rgba(17, 24, 39, 0.24), inset 0 2px 0 #fff;
-      z-index: 8;
-    }
-
-    .piece-index {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    .piece-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .piece-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-black);
-      margin: 8px 0 4px;
-    }
-
-    .piece-desc {
-      font-size: 13px;
-      color: var(--ink-body);
-      line-height: 1.55;
-      margin: 0;
-    }
-
-    /* ============================================================
-       NODE 03: PAINT SPLATTER MANIFESTO (颜料泼洒个性节点)
-       ============================================================ */
-    .splatter-node-wrap {
-      position: relative;
-      width: 100%;
-      transform-style: preserve-3d;
-    }
-
-    .splatter-svg-layer {
-      position: absolute;
-      inset: -64px -70px;
-      pointer-events: none;
-      z-index: 0;
-      transform: translateZ(-28px);
-      overflow: visible;
-    }
-
-    .splatter-inner {
-      padding: 36px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .splatter-quote {
-      margin: 0;
-      font-size: clamp(22px, 3.1vw, 32px);
-      line-height: 1.38;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink-black);
-    }
-
-    .splatter-note {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.78;
-      color: var(--ink-body);
-    }
-
-    .palette-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-top: 14px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .swatch-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .paint-dot-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-      cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .paint-dot-btn:hover { transform: scale(1.22); }
-    .paint-dot-btn.active { box-shadow: 0 0 0 2px var(--ink-black), 0 4px 12px rgba(0,0,0,0.2); }
-
-    /* ============================================================
-       NODE 04: MULTI-MODE ARTICLE EXPLORER (3D书栈 / 拼图 / 泼墨时间轴)
-       ============================================================ */
-    .articles-stage {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      transform-style: preserve-3d;
-    }
-
-    .explorer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .mode-switcher {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(17, 20, 25, 0.13);
-      backdrop-filter: blur(8px);
-      gap: 3px;
-    }
-
-    .mode-tab {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-    .mode-tab.active {
-      background: var(--ink-black);
-      color: #fff;
-    }
-
-    /* Mode A: 3D Orbital Single-Focus Deck */
-    .deck-arena {
-      position: relative;
-      width: 100%;
-      min-height: 310px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform-style: preserve-3d;
-    }
-
-    .deck-card {
-      width: 100%;
-      cursor: pointer;
-    }
-
-    .deck-card-inner {
-      padding: 30px 34px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .deck-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
+    .scroll-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(20, 23, 29, 0.45);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+    }
+    .scroll-dot.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      transform: scale(1.55);
     }
 
-    .cat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      font-family: var(--font-sans);
-      color: var(--ink-black);
-      background: rgba(17, 20, 25, 0.06);
-      border: 1px solid rgba(17, 20, 25, 0.1);
-    }
-
-    .deck-title {
-      margin: 2px 0 4px;
-      font-size: clamp(21px, 2.8vw, 29px);
-      line-height: 1.26;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .deck-excerpt {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.72;
-      color: var(--ink-body);
-    }
-
-    .deck-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-top: 14px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .deck-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    /* Mode B: Jigsaw Mosaic Article Tiles */
-    .mosaic-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    /* ============================================================
+       NATURAL VERTICAL SCROLL GALLERY STOPS
+       Each stop displays ONE sculptural real-world object in 3D space
+       ============================================================ */
+    .gallery-flow {
+      position: relative;
+      z-index: 10;
       width: 100%;
     }
 
-    .mosaic-tile {
-      position: relative;
-      padding: 20px 22px;
-      border-radius: 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1.5px solid rgba(255, 255, 255, 0.94);
-      outline: 1px solid rgba(17, 20, 25, 0.13);
-      box-shadow: var(--glass-shadow);
-      cursor: pointer;
-      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), outline-color 0.2s ease;
-    }
-    .mosaic-tile:hover {
-      transform: translateY(-5px) scale(1.015);
-      outline-color: rgba(17, 20, 25, 0.35);
-    }
-
-    /* Mode C: Splatter Editorial Timeline */
-    .timeline-vessel {
-      padding: 22px 26px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .timeline-row {
-      display: grid;
-      grid-template-columns: 96px 18px 1fr auto;
+    .gallery-stop {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 13px 10px;
-      border-bottom: 1px solid var(--hairline);
-      cursor: pointer;
-      border-radius: 12px;
-      transition: background 0.18s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      justify-content: center;
+      padding: 92px 28px 80px;
+      perspective: 1300px;
+      perspective-origin: 50% 50%;
     }
-    .timeline-row:last-child { border-bottom: none; }
-    .timeline-row:hover {
-      background: rgba(17, 20, 25, 0.045);
-      transform: translateX(4px);
+
+    .stop-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    /* Shared Elastic Liquid Glass Physical Surface */
+    .elastic-obj {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(
+        340px circle at var(--mx, 25%) var(--my, 18%),
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(240, 246, 255, 0.22) 38%,
+        transparent 68%
+      );
+      opacity: var(--sheen-op, 0.5);
+      transition: opacity 0.25s ease;
+    }
+
+    /* Inline edit visual highlight */
+    body.edit-mode [data-editable] {
+      outline: 1.5px dashed var(--paint-blue);
+      outline-offset: 4px;
+      border-radius: 6px;
+      background: rgba(26, 79, 255, 0.05);
+      cursor: text;
+    }
+    body.edit-mode [data-editable]:focus {
+      outline-style: solid;
+      background: rgba(26, 79, 255, 0.09);
+    }
+
+    .edit-only { display: none; }
+    body.edit-mode .edit-only { display: inline-flex; }
+
+    /* ============================================================
+       OBJECT 1: MUSEUM STANDING GLASS PLAQUE (透明亚克力美术馆立碑)
+       ============================================================ */
+    .plaque-wrap {
+      position: relative;
+      width: min(560px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+    }
+
+    .plaque-slab {
+      position: relative;
+      width: 100%;
+      padding: 58px 48px 50px;
+      border-radius: 22px 22px 10px 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      border: 1.5px solid var(--glass-rim);
+      outline: 1px solid var(--glass-stroke);
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -10px 18px -12px rgba(20, 23, 29, 0.14);
+      text-align: center;
+      transform-style: preserve-3d;
+    }
+
+    /* Thick acrylic beveled bottom & back glass edge */
+    .plaque-slab::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      border: 1px solid rgba(20, 23, 29, 0.14);
+      background: rgba(20, 23, 29, 0.03);
+      transform: translateZ(-16px);
+      pointer-events: none;
+    }
+
+    /* Sculptural physical glass base plinth holding the plaque upright */
+    .plaque-base {
+      width: 66%;
+      height: 18px;
+      margin-top: -4px;
+      border-radius: 6px 6px 14px 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(226, 232, 240, 0.72));
+      border: 1px solid rgba(20, 23, 29, 0.16);
+      box-shadow: 0 18px 34px -8px rgba(15, 23, 42, 0.22);
+      transform: translateZ(-6px) rotateX(25deg);
+    }
+
+    .plaque-title {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4.8vw, 48px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.22;
+      color: var(--ink);
+      transform: translateZ(16px);
+    }
+
+    .plaque-sub {
+      margin: 0 auto 28px;
+      max-width: 34ch;
+      font-size: 15px;
+      color: var(--ink-soft);
+      line-height: 1.75;
+      transform: translateZ(12px);
+    }
+
+    .plaque-author {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateZ(14px);
+    }
+
+    .avatar-coin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 14px -4px rgba(20, 23, 29, 0.28);
+    }
+    .avatar-coin img { width: 100%; height: 100%; object-fit: cover; }
+
+    .scroll-hint-line {
+      margin-top: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-faint);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .scroll-hint-stem {
+      width: 1px;
+      height: 34px;
+      background: linear-gradient(180deg, rgba(20,23,29,0.45), transparent);
     }
 
     /* ============================================================
-       NODE 05: INTERACTIVE PAINT & INSPIRATION LAB (互动涂鸦与随记)
+       OBJECT 2: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW (实体咬合拼图)
        ============================================================ */
-    .lab-inner {
-      padding: 28px 32px;
+    .jigsaw-object-wrap {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-    }
-
-    .sticky-notes-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      min-height: 92px;
-    }
-
-    .sticky-chip {
-      position: relative;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(17, 20, 25, 0.14);
-      box-shadow: 0 8px 18px -10px rgba(17, 20, 25, 0.16);
-      font-size: 13.5px;
-      color: var(--ink-black);
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      gap: 22px;
+      width: min(640px, 94vw);
+      transform-style: preserve-3d;
     }
-    .sticky-chip:hover { transform: translateY(-3px) rotate(-1deg); }
 
-    .sticky-del {
+    .jigsaw-board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 600 / 380;
+      transform-style: preserve-3d;
+    }
+
+    .jigsaw-svg-piece {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .jigsaw-svg-piece svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.11));
+    }
+
+    .jigsaw-hit {
+      pointer-events: auto;
+      cursor: pointer;
+      transition: fill 0.2s ease, stroke 0.2s ease;
+    }
+
+    .jigsaw-svg-piece:hover {
+      z-index: 6;
+    }
+    .jigsaw-svg-piece:hover .jigsaw-hit {
+      fill: rgba(255, 255, 255, 0.9);
+      stroke: rgba(20, 23, 29, 0.42);
+    }
+
+    .jigsaw-label-layer {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 8px;
+      transform: translateZ(16px);
+    }
+
+    .jigsaw-word {
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2.2vw, 21px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .jigsaw-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+
+    .object-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       OBJECT 3: GLASS CANVAS ON MINIMAL EASEL WITH REAL PAINT PUDDLE (玻璃画架)
+       ============================================================ */
+    .easel-assembly {
+      position: relative;
+      width: min(580px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+    }
+
+    .easel-top-peg {
+      width: 26px;
+      height: 22px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #2b303a, #171a20);
+      margin-bottom: -4px;
+      z-index: 4;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .easel-canvas-frame {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      outline: 1.5px solid rgba(20, 23, 29, 0.16);
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 2px 0 #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 42px;
+      transform-style: preserve-3d;
+    }
+
+    .easel-canvas-frame::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      border: 1px solid rgba(20, 23, 29, 0.12);
+      transform: translateZ(-14px);
+      pointer-events: none;
+    }
+
+    /* Real Wet Paint Puddle Canvas layered INSIDE the glass easel */
+    #easelPaintCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .easel-quote {
+      position: relative;
+      z-index: 4;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 3vw, 31px);
+      line-height: 1.48;
+      text-align: center;
+      color: var(--ink);
+      max-width: 24ch;
+      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.92), 0 0 8px rgba(255, 255, 255, 0.95);
+      transform: translateZ(18px);
+    }
+
+    .easel-ledge {
+      width: 106%;
+      height: 14px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #2b303a, #14171d);
+      box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.34);
+      z-index: 5;
+      margin-top: -2px;
+    }
+
+    .easel-legs {
+      position: relative;
+      width: 78%;
+      height: 54px;
+      pointer-events: none;
+    }
+    .easel-legs::before,
+    .easel-legs::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 8px;
+      height: 58px;
+      background: linear-gradient(180deg, #252a34, rgba(20, 23, 29, 0.15));
+      border-radius: 0 0 4px 4px;
+    }
+    .easel-legs::before { left: 16%; transform: rotate(10deg); }
+    .easel-legs::after { right: 16%; transform: rotate(-10deg); }
+
+    /* ============================================================
+       OBJECT 4: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS (黑胶唱片 / 拍立得)
+       ============================================================ */
+    .records-section {
+      width: min(860px, 95vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      transform-style: preserve-3d;
+    }
+
+    /* Mode 1: Physical Translucent Vinyl Record Sleeves on Gallery Shelf */
+    .vinyl-shelf {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 44px;
+      flex-wrap: wrap;
+      padding: 20px 16px 26px;
+      transform-style: preserve-3d;
+    }
+
+    .shelf-plank {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(220,226,235,0.7));
+      border: 1px solid rgba(20, 23, 29, 0.14);
+      box-shadow: 0 22px 34px -10px rgba(15, 23, 42, 0.22);
+      margin-top: -18px;
+    }
+
+    .vinyl-item {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .vinyl-item:hover {
+      transform: translateY(-12px) rotateY(-8deg) rotateX(5deg) scale(1.03);
+      z-index: 10;
+    }
+
+    /* Translucent Glass Vinyl Disc peeking out & sliding right on hover */
+    .vinyl-disc {
+      position: absolute;
+      top: 9px;
+      right: -22px;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center,
+          rgba(255,255,255,0.95) 0 14%,
+          var(--disc-color, #e23d28) 14.5% 27%,
+          rgba(255,255,255,0.62) 27.5% 29%,
+          rgba(20,23,29,0.08) 29.5% 44%,
+          rgba(255,255,255,0.5) 45% 60%,
+          rgba(20,23,29,0.11) 60.5% 76%,
+          rgba(255,255,255,0.65) 77% 97%,
+          rgba(20,23,29,0.22) 98% 100%
+        );
+      border: 1px solid rgba(20, 23, 29, 0.16);
+      box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.22);
+      transform: translateZ(-8px) translateX(0px) rotate(0deg);
+      transition: transform 0.58s cubic-bezier(0.34, 1.48, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .vinyl-item:hover .vinyl-disc {
+      transform: translateZ(-8px) translateX(48px) rotate(85deg);
+    }
+
+    /* Translucent Liquid-Glass Record Sleeve */
+    .vinyl-sleeve {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px) saturate(145%);
+      -webkit-backdrop-filter: blur(10px) saturate(145%);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      outline: 1px solid rgba(20, 23, 29, 0.16);
+      box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
+      padding: 20px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Subtle paint blot accent printed on the vinyl cover */
+    .sleeve-paint-blot {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 82px;
+      height: 82px;
+      border-radius: 44% 56% 62% 38% / 42% 48% 52% 58%;
+      background: var(--disc-color, #e23d28);
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .sleeve-title {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sleeve-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-soft);
+      padding-top: 10px;
+      border-top: 1px solid rgba(20, 23, 29, 0.1);
+    }
+
+    /* Mode 2: Scattered Tactile Polaroid Photo Prints (拍立得相纸) */
+    .polaroid-table {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 26px;
+      padding: 12px 0;
+    }
+
+    .polaroid-card {
+      width: 212px;
+      padding: 12px 12px 20px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 23, 29, 0.13);
+      box-shadow: 0 22px 40px -16px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      transform: rotate(var(--tilt, -2deg));
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-12px) scale(1.04);
+      box-shadow: 0 30px 54px -16px rgba(15, 23, 42, 0.26);
+      z-index: 8;
+    }
+
+    .polaroid-window {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      border-radius: 3px;
+      background: linear-gradient(145deg, rgba(245, 247, 250, 0.85), rgba(235, 240, 248, 0.6));
+      border: 1px solid rgba(20, 23, 29, 0.08);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .polaroid-date {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       OBJECT 5: BRUSHED-METAL GLASS CLIPBOARD (金属夹玻璃便签板)
+       ============================================================ */
+    .clipboard-obj {
+      position: relative;
+      width: min(500px, 92vw);
+      padding-top: 20px;
+      transform-style: preserve-3d;
+    }
+
+    .clipboard-metal-clip {
+      position: relative;
+      margin: 0 auto -16px;
+      width: 136px;
+      height: 36px;
+      border-radius: 10px 10px 6px 6px;
+      background: linear-gradient(180deg, #e8edf4 0%, #c8d0dc 52%, #aeb8c7 100%);
+      border: 1px solid rgba(20, 23, 29, 0.24);
+      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.28), inset 0 2px 0 rgba(255,255,255,0.85);
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      transform: translateZ(18px);
+    }
+
+    .clipboard-metal-clip::after {
+      content: "";
+      width: 34px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(20, 23, 29, 0.22);
+    }
+
+    .clipboard-board {
+      position: relative;
+      border-radius: 20px;
+      padding: 40px 34px 30px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      border: 1.5px solid var(--glass-rim);
+      outline: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transform-style: preserve-3d;
+    }
+
+    .clipboard-board::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      border: 1px solid rgba(20, 23, 29, 0.12);
+      transform: translateZ(-14px);
+      pointer-events: none;
+    }
+
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .memo-slip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(20, 23, 29, 0.1);
+      border-left: 4px solid var(--slip-color, var(--paint-red));
+      font-size: 14px;
+      color: var(--ink);
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    .memo-del {
       display: none;
       border: none;
       background: transparent;
-      color: var(--accent-vermilion);
+      color: var(--paint-red);
       cursor: pointer;
       font-weight: 700;
-      padding: 0 2px;
     }
-    body.edit-mode .sticky-del { display: inline; }
+    body.edit-mode .memo-del { display: inline; }
 
-    .note-input-row {
+    .memo-form {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .glass-input,
-    .glass-textarea {
+    .clean-input,
+    .clean-textarea {
       flex: 1;
-      min-width: 180px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(17, 20, 25, 0.16);
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(20, 23, 29, 0.16);
       border-radius: 12px;
       padding: 9px 13px;
-      color: var(--ink-black);
+      color: var(--ink);
       font-family: inherit;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .glass-input:focus,
-    .glass-textarea:focus {
-      border-color: var(--accent-cobalt);
-      box-shadow: 0 0 0 3px rgba(26, 86, 255, 0.12);
+    .clean-input:focus,
+    .clean-textarea:focus {
+      border-color: var(--paint-blue);
+      box-shadow: 0 0 0 3px rgba(26, 79, 255, 0.1);
+    }
+
+    .clipboard-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
     }
 
     /* ============================================================
-       3D SPATIAL MODAL (Reader & Live Markdown Editor)
+       READER & LIVE MARKDOWN EDITOR MODAL (3D Depth Pop)
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -995,36 +887,34 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 22px;
-      perspective: 1300px;
-      background: rgba(248, 249, 251, 0.62);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      padding: 20px;
+      perspective: 1200px;
+      background: rgba(252, 252, 253, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
     .modal-backdrop.open { display: flex; }
     .modal-backdrop.visible { opacity: 1; }
 
-    .modal-box {
-      width: min(920px, 100%);
+    .modal-sheet {
+      width: min(860px, 100%);
       max-height: 88vh;
       display: flex;
       flex-direction: column;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.94);
       border: 1.5px solid #fff;
-      outline: 1px solid rgba(17, 20, 25, 0.14);
-      box-shadow: 0 32px 72px -20px rgba(17, 24, 39, 0.22);
+      outline: 1px solid rgba(20, 23, 29, 0.14);
+      box-shadow: 0 32px 70px -20px rgba(15, 23, 42, 0.22);
       overflow: hidden;
-      transform: translate3d(0, 0, -500px) rotateX(14deg) scale(0.76);
+      transform: translate3d(0, 20px, -260px) scale(0.86);
       opacity: 0;
-      transition: transform 0.5s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease;
     }
-    .modal-backdrop.visible .modal-box {
-      transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    .modal-backdrop.visible .modal-sheet {
+      transform: translate3d(0, 0, 0) scale(1);
       opacity: 1;
     }
 
@@ -1034,51 +924,45 @@
       justify-content: space-between;
       gap: 10px;
       padding: 16px 24px;
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
 
-    .modal-scroll {
+    .modal-body {
       overflow-y: auto;
-      padding: 24px 28px 30px;
+      padding: 26px 30px 32px;
       flex: 1;
-      user-select: text;
     }
 
-    .article-prose {
+    .prose {
       font-size: 15.5px;
       line-height: 1.85;
-      color: var(--ink-body);
+      color: var(--ink-soft);
     }
-    .article-prose h1, .article-prose h2, .article-prose h3 {
-      color: var(--ink-black);
-      margin: 1.4em 0 0.5em;
-    }
-    .article-prose h2 { font-size: 21px; border-bottom: 1px solid var(--hairline); padding-bottom: 6px; }
-    .article-prose blockquote {
+    .prose h1, .prose h2, .prose h3 { color: var(--ink); margin: 1.4em 0 0.5em; }
+    .prose blockquote {
       margin: 1em 0;
       padding: 10px 16px;
-      border-left: 3px solid var(--accent-vermilion);
-      background: rgba(17, 20, 25, 0.04);
-      border-radius: 0 10px 10px 0;
-      color: var(--ink-black);
+      border-left: 3px solid var(--paint-red);
+      background: rgba(20, 23, 29, 0.04);
+      color: var(--ink);
     }
-    .article-prose code {
+    .prose code {
       font-family: var(--font-mono);
       font-size: 0.88em;
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(17, 20, 25, 0.07);
-      color: var(--accent-cobalt);
+      background: rgba(20, 23, 29, 0.07);
+      color: var(--paint-blue);
     }
-    .article-prose pre {
+    .prose pre {
       padding: 14px 16px;
       border-radius: 12px;
-      background: #141820;
+      background: #171b22;
       color: #edf2f7;
       overflow-x: auto;
     }
-    .article-prose pre code { background: transparent; color: inherit; padding: 0; }
+    .prose pre code { background: transparent; color: inherit; padding: 0; }
 
     .editor-grid {
       display: grid;
@@ -1088,255 +972,192 @@
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field.full { grid-column: span 2; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
 
     .editor-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      min-height: 260px;
+      min-height: 250px;
     }
     .editor-preview {
       padding: 14px 16px;
       border-radius: 12px;
-      background: rgba(248, 249, 251, 0.9);
-      border: 1px solid var(--hairline);
+      background: #f8f9fb;
+      border: 1px solid var(--line);
       overflow-y: auto;
       max-height: 360px;
     }
 
-    /* Toast */
+    .paint-swatches {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .swatch:hover { transform: scale(1.2); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--ink); }
+
     .toast-host {
       position: fixed;
-      bottom: 64px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 120;
       pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
     }
     .toast {
       padding: 8px 16px;
       border-radius: 999px;
-      background: var(--ink-black);
+      background: var(--ink);
       color: #fff;
       font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.35);
-      animation: toastIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      box-shadow: 0 12px 28px -10px rgba(0,0,0,0.3);
+      animation: toastPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    @keyframes toastIn {
-      0% { opacity: 0; transform: translateY(16px) scale(0.86); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Edit actions row on article deck */
-    .edit-only { display: none; }
-    body.edit-mode .edit-only { display: inline-flex; }
-
-    /* Responsive */
-    @media (max-width: 820px) {
-      .stage-3d { padding: 68px 16px 64px; }
-      .spatial-node { width: calc(100vw - 32px); }
-      .jigsaw-grid { grid-template-columns: repeat(2, 1fr); }
-      .mosaic-grid, .editor-grid, .editor-split { grid-template-columns: 1fr; }
+    @media (max-width: 720px) {
+      .plaque-slab { padding: 40px 26px 36px; }
+      .easel-canvas-frame { padding: 34px 24px; min-height: 260px; }
+      .scroll-dots { right: 10px; }
+      .editor-grid, .editor-split { grid-template-columns: 1fr; }
       .field.full { grid-column: span 1; }
-      .depth-rail { right: 8px; }
-      .rail-label { display: none; }
-      .hero-inner, .splatter-inner, .deck-card-inner, .lab-inner { padding: 22px 20px; }
-      .hud-meta { display: none; }
+      .vinyl-shelf { gap: 28px; }
     }
   </style>
 </head>
 <body>
-  <!-- Pure White + Crisp Black-Line Pseudo-3D Space + Paint Splatter Canvas -->
-  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+  <!-- Real-World White Architectural Arched Gallery + Real Paint Puddles Canvas -->
+  <canvas id="galleryCanvas" aria-hidden="true"></canvas>
 
   <input type="file" id="avatarInput" accept="image/*" hidden />
   <input type="file" id="jsonImportInput" accept="application/json,.json" hidden />
 
-  <!-- Minimal Floating Top Bar (Never blocks the white 3D line space) -->
-  <header class="top-chrome">
-    <div class="chrome-pill">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span class="brand-name" id="brandName" data-editable="brand" contenteditable="false">AETHER.LOG</span>
-      <span class="brand-node-tag" id="nodeCounter">NODE 01 / 05</span>
-    </div>
-
-    <div class="chrome-actions">
-      <button class="btn btn-dark" id="btnNewPost">+ 写文章</button>
-      <button class="btn" id="btnEditMode">编辑模式</button>
-      <button class="btn" id="btnSplashTrigger" title="在空间中泼洒一笔颜料">泼墨点缀</button>
+  <!-- Minimal Clean Header -->
+  <header class="top-bar">
+    <a class="top-brand" href="#stop-1" data-editable="brand" contenteditable="false">白境手记</a>
+    <div class="top-actions">
+      <button class="pill-btn solid" id="btnNewPost">写文章</button>
+      <button class="pill-btn" id="btnEditMode">编辑</button>
     </div>
   </header>
 
-  <!-- Right-Edge Architectural Spatial Node Rail -->
-  <nav class="depth-rail" id="depthRail" aria-label="空间节点导航"></nav>
-
-  <!-- Bottom Minimal HUD & Scroll Hint -->
-  <div class="bottom-chrome">
-    <div class="hud-meta" id="hudCoords">WHITE SPACE · Z: 0000 · 60FPS</div>
-    <button class="scroll-cue" id="btnNextNode">
-      <span id="scrollCueText">向下滑动 · 进入下一节点</span>
-      <span>↓</span>
-    </button>
-    <div class="hud-meta">点击空白处也可点缀颜料</div>
-  </div>
+  <!-- Quiet Section Dots (Click to scroll smoothly to any object) -->
+  <nav class="scroll-dots" id="scrollDots" aria-label="浏览进度">
+    <button class="scroll-dot active" data-target="#stop-1" title="玻璃展碑"></button>
+    <button class="scroll-dot" data-target="#stop-2" title="透明拼图"></button>
+    <button class="scroll-dot" data-target="#stop-3" title="玻璃画架"></button>
+    <button class="scroll-dot" data-target="#stop-4" title="透明黑胶文章"></button>
+    <button class="scroll-dot" data-target="#stop-5" title="玻璃便签夹"></button>
+  </nav>
 
   <!-- ============================================================
-       SINGLE-FOCUS 3D SPATIAL STAGE (One Thing Per Node!)
+       NATURAL CONTINUOUS VERTICAL SCROLL DOCUMENT
        ============================================================ -->
-  <main class="stage-3d" id="stage3d">
+  <main class="gallery-flow">
 
-    <!-- NODE 01: 序幕 · 流体玻璃主碑 + 艺术点缀 -->
-    <section class="spatial-node" data-node="0" data-name="序幕空间" data-transition="splatter">
-      <div class="glass-vessel" data-elastic="1">
-        <span class="corner-cross" style="top:-8px;left:-8px;"></span>
-        <span class="corner-cross" style="bottom:-8px;right:-8px;"></span>
-        <span class="accent-mark stamp-seal" style="top:-12px;right:26px;" data-editable="seal" contenteditable="false">WHITE · 3D</span>
-
-        <div class="glass-pane">
-          <div class="glass-sheen"></div>
-          <div class="glass-content hero-inner">
-            <div class="node-kicker">
-              <span data-editable="kicker" contenteditable="false">NO.01 // SPATIAL PERSONAL JOURNAL</span>
-              <span class="kicker-dots" aria-hidden="true">
-                <span class="accent-ribbon-dot" style="background:var(--accent-vermilion);"></span>
-                <span class="accent-ribbon-dot" style="background:var(--accent-cobalt);"></span>
-                <span class="accent-ribbon-dot" style="background:var(--accent-cadmium);"></span>
-              </span>
-            </div>
-
-            <h1 class="hero-h1" data-editable="heroTitle" contenteditable="false">在纯白线框与流动颜料之间，安放每一次灵感</h1>
-            <p class="hero-sub" data-editable="heroDesc" contenteditable="false">每一屏只呈现一件作品。向下滚动穿越黑线透视空间，体验拼图磁吸、颜料泼洒与立体阅读；开启右上角「编辑模式」即可随时改写整座博客。</p>
-
-            <div class="hero-bottom">
-              <div class="hero-author-mini">
-                <div class="mini-avatar" id="heroAvatar" title="编辑模式下点击更换头像">林</div>
-                <div>
-                  <div style="font-weight:700;font-size:14.5px;" data-editable="authorName" contenteditable="false">林屿 · Lin Yu</div>
-                  <div style="font-size:12.5px;color:var(--ink-muted);" data-editable="authorRole" contenteditable="false">空间交互设计师 / 独立创作者</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-dark" id="heroEnterBtn">进入拼图切片 ↓</button>
-                <button class="btn" id="heroWriteBtn">立即写作</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- NODE 02: 拼图 · 3D 流体玻璃个人拼图切片 -->
-    <section class="spatial-node" data-node="1" data-name="拼图切片" data-transition="jigsaw">
-      <div class="jigsaw-stage">
-        <div class="jigsaw-header">
-          <div class="chrome-pill" style="padding:6px 14px;">
-            <span class="accent-ribbon-dot" style="background:var(--accent-cobalt);"></span>
-            <strong style="font-size:13px;">NO.02 · 个人拼图切片</strong>
-            <span style="font-size:12px;color:var(--ink-muted);">悬停浮起 · 点击打散/拼合</span>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-sm" id="btnScatterPuzzle">打散拼图</button>
-            <button class="btn btn-sm btn-dark" id="btnAssemblePuzzle">磁吸拼合</button>
-          </div>
-        </div>
-
-        <div class="jigsaw-grid" id="jigsawGrid"></div>
-      </div>
-    </section>
-
-    <!-- NODE 03: 泼洒 · 颜料泼洒与创作宣言 -->
-    <section class="spatial-node" data-node="2" data-name="颜料宣言" data-transition="splatter">
-      <div class="splatter-node-wrap">
-        <!-- Procedural Organic Paint Splatter Layer behind Liquid Glass -->
-        <svg class="splatter-svg-layer" id="splatterSvg" viewBox="0 0 840 460" aria-hidden="true"></svg>
-
-        <div class="glass-vessel" data-elastic="1">
-          <span class="accent-mark stamp-seal" style="top:-12px;left:28px;border-color:var(--accent-cobalt);color:var(--accent-cobalt);">SPLATTER</span>
-          <div class="glass-pane">
+    <!-- STOP 1: 博物馆透明玻璃立碑 (Museum Acrylic Plaque) -->
+    <section class="gallery-stop" id="stop-1" data-stop="0">
+      <div class="stop-stage">
+        <div class="plaque-wrap elastic-obj" data-elastic="1">
+          <div class="plaque-slab">
             <div class="glass-sheen"></div>
-            <div class="glass-content splatter-inner">
-              <div class="node-kicker">
-                <span>NO.03 // PAINT SPLATTER MANIFESTO</span>
-                <span style="color:var(--accent-vermilion);font-weight:700;">● 颜料交互层</span>
-              </div>
-
-              <blockquote class="splatter-quote" data-editable="manifestoQuote" contenteditable="false">「秩序是纯白的黑线透视，个性是落在玻璃背后那一笔不受约束的颜料。」</blockquote>
-              <p class="splatter-note" data-editable="manifestoNote" contenteditable="false">克制的空间结构负责承托呼吸感，而跃动的色块、拼图与点缀负责表达情绪。点击下方按钮可以随时在玻璃背后重新泼洒颜料组合，或切换编辑模式写下你的个人信条。</p>
-
-              <div class="palette-row">
-                <div class="swatch-group" id="paintSwatches">
-                  <button class="paint-dot-btn active" data-palette="gallery" title="画廊三原色" style="background:linear-gradient(135deg,#eb432a,#1a56ff);"></button>
-                  <button class="paint-dot-btn" data-palette="citrus" title="暖阳琥珀" style="background:linear-gradient(135deg,#f0b100,#eb432a);"></button>
-                  <button class="paint-dot-btn" data-palette="botanical" title="松石翠绿" style="background:linear-gradient(135deg,#00a376,#1a56ff);"></button>
-                  <button class="paint-dot-btn" data-palette="ink" title="水墨点绛" style="background:linear-gradient(135deg,#111419,#eb432a);"></button>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn btn-accent btn-sm" id="btnResplash">重新泼洒颜料</button>
-                  <button class="btn btn-sm" id="btnGoArticles">浏览文章空间 ↓</button>
-                </div>
-              </div>
+            <h1 class="plaque-title" data-editable="heroTitle" contenteditable="false">白境与流动的光</h1>
+            <p class="plaque-sub" data-editable="heroSub" contenteditable="false">在纯白拱廊里，收藏几件会呼吸的数字器物与文字。</p>
+            <div class="plaque-author">
+              <div class="avatar-coin" id="authorAvatar" title="编辑模式下点击更换头像">林</div>
+              <span style="font-size:14px;font-weight:600;" data-editable="authorName" contenteditable="false">林屿</span>
             </div>
+          </div>
+          <div class="plaque-base" aria-hidden="true"></div>
+        </div>
+
+        <div class="scroll-hint-line" aria-hidden="true">
+          <span>向下滚动</span>
+          <span class="scroll-hint-stem"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 2: 实体透明咬合拼图板 (Physical Interlocking Curved-Tab Jigsaw) -->
+    <section class="gallery-stop" id="stop-2" data-stop="1">
+      <div class="stop-stage">
+        <div class="jigsaw-object-wrap">
+          <div class="jigsaw-board" id="jigsawBoard"></div>
+          <div class="object-controls">
+            <button class="pill-btn sm" id="btnScatter">打散拼图</button>
+            <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- NODE 04: 文章空间 · 三种个性浏览方式（立体书栈 / 拼图画廊 / 泼墨时间轴） -->
-    <section class="spatial-node" data-node="3" data-name="文章浏览" data-transition="jigsaw">
-      <div class="articles-stage">
-        <div class="explorer-bar">
-          <div class="mode-switcher" id="browseModeSwitcher" role="tablist">
-            <button class="mode-tab active" data-mode="deck">立体单卡栈</button>
-            <button class="mode-tab" data-mode="mosaic">拼图画廊</button>
-            <button class="mode-tab" data-mode="timeline">泼墨时间轴</button>
+    <!-- STOP 3: 极简画架上的透明玻璃画布 + 真实颜料泼洒 (Glass Canvas on Easel) -->
+    <section class="gallery-stop" id="stop-3" data-stop="2">
+      <div class="stop-stage">
+        <div class="easel-assembly elastic-obj" data-elastic="1">
+          <div class="easel-top-peg" aria-hidden="true"></div>
+          <div class="easel-canvas-frame">
+            <canvas id="easelPaintCanvas" width="640" height="380" aria-hidden="true"></canvas>
+            <div class="glass-sheen"></div>
+            <blockquote class="easel-quote" data-editable="easelQuote" contenteditable="false">留白负责秩序，那一摊落下的颜料负责表达情绪。</blockquote>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);" id="articleCountLabel">共 4 篇</span>
-            <button class="btn btn-sm btn-dark" id="explorerNewBtn">+ 写新文章</button>
+          <div class="easel-ledge" aria-hidden="true"></div>
+          <div class="easel-legs" aria-hidden="true"></div>
+
+          <div class="object-controls" style="margin-top:16px;">
+            <button class="pill-btn sm solid" id="btnSplashEasel">泼一摊新颜料</button>
+            <button class="pill-btn sm" id="btnClearEasel">擦净画布</button>
           </div>
         </div>
-
-        <div id="articleExplorerBody"></div>
       </div>
     </section>
 
-    <!-- NODE 05: 灵感点缀工坊 & 空间备份 -->
-    <section class="spatial-node" data-node="4" data-name="灵感工坊" data-transition="splatter">
-      <div class="glass-vessel" data-elastic="1">
-        <span class="corner-cross" style="top:-8px;right:-8px;"></span>
-        <span class="accent-mark stamp-seal" style="bottom:-12px;left:28px;border-color:var(--accent-emerald);color:var(--accent-emerald);">STUDIO</span>
-        <div class="glass-pane">
-          <div class="glass-sheen"></div>
-          <div class="glass-content lab-inner">
-            <div class="node-kicker">
-              <span>NO.05 // INSPIRATION FRAGMENTS & BACKUP</span>
-              <span>自动保存于浏览器本地</span>
-            </div>
+    <!-- STOP 4: 实体透明黑胶唱片架 / 拍立得相纸 (Vinyl Sleeves & Polaroid Prints as Blog Posts) -->
+    <section class="gallery-stop" id="stop-4" data-stop="3">
+      <div class="stop-stage">
+        <div class="records-section">
+          <div class="object-controls">
+            <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
+            <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
+            <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
+          </div>
+          <div id="recordsMount" style="width:100%;"></div>
+        </div>
+      </div>
+    </section>
 
-            <div>
-              <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.02em;" data-editable="studioTitle" contenteditable="false">随时投递一句灵感点缀</h2>
-              <p style="margin:0;font-size:14px;color:var(--ink-body);">写下一句短想法，它会伴随颜料点缀弹入你的空间碎片墙。下方也可一键导出/导入整站备份。</p>
-            </div>
-
-            <div class="sticky-notes-row" id="stickyNotesRow"></div>
-
-            <form class="note-input-row" id="stickyForm">
-              <input class="glass-input" id="stickyInput" type="text" placeholder="记录一个闪念、书摘或待办..." maxlength="60" />
-              <button class="btn btn-dark" type="submit">投递点缀</button>
+    <!-- STOP 5: 金属夹透明玻璃便签板 (Glass Clipboard for Quick Memos & Backup) -->
+    <section class="gallery-stop" id="stop-5" data-stop="4">
+      <div class="stop-stage">
+        <div class="clipboard-obj elastic-obj" data-elastic="1">
+          <div class="clipboard-metal-clip" aria-hidden="true"></div>
+          <div class="clipboard-board">
+            <div class="glass-sheen"></div>
+            <div class="memo-list" id="memoList"></div>
+            <form class="memo-form" id="memoForm">
+              <input class="clean-input" id="memoInput" type="text" placeholder="夹进一张新便签..." maxlength="60" />
+              <button class="pill-btn solid sm" type="submit">夹上</button>
             </form>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--hairline);">
+            <div class="clipboard-footer">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-sm" id="btnExportJson">导出 JSON</button>
-                <button class="btn btn-sm" id="btnImportJson">导入备份</button>
-                <button class="btn btn-sm btn-danger" id="btnResetAll">重置示例</button>
+                <button class="pill-btn sm" id="btnExportJson">导出备份</button>
+                <button class="pill-btn sm" id="btnImportJson">导入备份</button>
+                <button class="pill-btn sm danger" id="btnResetDemo">重置</button>
               </div>
-              <button class="btn btn-sm btn-accent" id="btnBackToTop">返回节点 01 ↑</button>
+              <a class="pill-btn sm" href="#stop-1" style="text-decoration:none;">回到入口 ↑</a>
             </div>
           </div>
         </div>
@@ -1345,11 +1166,11 @@
 
   </main>
 
-  <!-- 3D Spatial Modal (Reader & Live Markdown Editor) -->
+  <!-- Reader & Live Markdown Editor Modal -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-box" id="modalBox">
+    <div class="modal-sheet">
       <div class="modal-head" id="modalHead"></div>
-      <div class="modal-scroll" id="modalBody"></div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
@@ -1357,109 +1178,63 @@
 
   <script>
     /* ============================================================
-       1. STATE & LOCALSTORAGE PERSISTENCE
+       1. STATE & STORAGE
        ============================================================ */
-    const STORAGE_KEY = 'aether_white_spatial_blog_v2';
-
-    const PALETTES = {
-      gallery: ['#eb432a', '#1a56ff', '#f0b100', '#111419'],
-      citrus: ['#f0b100', '#eb432a', '#ff7b3a', '#111419'],
-      botanical: ['#00a376', '#1a56ff', '#5cc9a7', '#111419'],
-      ink: ['#111419', '#3d4554', '#eb432a', '#8c96a8']
-    };
+    const STORAGE_KEY = 'white_gallery_blog_v3';
+    const PIGMENTS = ['#e23d28', '#1a4fff', '#eab000', '#0b966b', '#181c24'];
 
     const DEFAULT_STATE = {
-      palette: 'gallery',
       profile: {
-        brand: 'AETHER.LOG',
-        seal: 'WHITE · 3D',
-        kicker: 'NO.01 // SPATIAL PERSONAL JOURNAL',
-        heroTitle: '在纯白线框与流动颜料之间，安放每一次灵感',
-        heroDesc: '每一屏只呈现一件作品。向下滚动穿越黑线透视空间，体验拼图磁吸、颜料泼洒与立体阅读；开启右上角「编辑模式」即可随时改写整座博客。',
-        authorName: '林屿 · Lin Yu',
-        authorRole: '空间交互设计师 / 独立创作者',
+        brand: '白境手记',
+        heroTitle: '白境与流动的光',
+        heroSub: '在纯白拱廊里，收藏几件会呼吸的数字器物与文字。',
+        authorName: '林屿',
         avatarText: '林',
         avatarImage: '',
-        manifestoQuote: '「秩序是纯白的黑线透视，个性是落在玻璃背后那一笔不受约束的颜料。」',
-        manifestoNote: '克制的空间结构负责承托呼吸感，而跃动的色块、拼图与点缀负责表达情绪。点击下方按钮可以随时在玻璃背后重新泼洒颜料组合，或切换编辑模式写下你的个人信条。',
-        studioTitle: '随时投递一句灵感点缀'
+        easelQuote: '留白负责秩序，那一摊落下的颜料负责表达情绪。'
       },
-      puzzlePieces: [
-        { id: 'p1', num: '01', color: '#eb432a', tab: 'right', title: '空间坐标', desc: '现居上海，热衷用极简线条与纵深感构建网页空间。' },
-        { id: 'p2', num: '02', color: '#1a56ff', tab: 'bottom', title: '交互物理', desc: '迷恋胡克弹簧阻尼与顺滑 60FPS 的微触觉反馈。' },
-        { id: 'p3', num: '03', color: '#f0b100', tab: 'left', title: '视觉点缀', desc: '纯白底色之上，用克制的高饱和色点与泼墨破局。' },
-        { id: 'p4', num: '04', color: '#00a376', tab: 'top', title: '阅读与写作', desc: '把博客变成随时可原地改写的数字手账与画廊。' },
-        { id: 'p5', num: '05', color: '#111419', tab: 'right', title: '当前探索', desc: 'Canvas 批处理渲染、流体玻璃与非对称排版实验。' },
-        { id: 'p6', num: '06', color: '#ff6b6b', tab: 'top', title: '联络印记', desc: '@linyu.space · 随时欢迎交换奇思妙想。' }
+      jigsaw: [
+        { word: '林屿', sub: '创作者' },
+        { word: '上海', sub: '常居地' },
+        { word: '器物感', sub: '设计偏好' },
+        { word: '黑胶', sub: '阅读隐喻' },
+        { word: '泼墨', sub: '情绪表达' },
+        { word: '留白', sub: '空间信仰' }
       ],
-      notes: [
-        { id: 'n1', text: '纯白与黑线留白，才能听见动效的呼吸', color: '#eb432a' },
-        { id: 'n2', text: '把页面拆成空间节点，每一步都有仪式感', color: '#1a56ff' },
-        { id: 'n3', text: '好的博客应该像翻开一本会动的画册', color: '#00a376' }
+      memos: [
+        { id: 'm1', text: '把文章装进透明黑胶唱片套里，悬停就滑出唱片。', color: '#e23d28' },
+        { id: 'm2', text: '白色的拱门走廊比方格网更有真实的建筑呼吸感。', color: '#1a4fff' },
+        { id: 'm3', text: '点击页面空白处，也能在白墙上泼下一摊颜料。', color: '#0b966b' }
       ],
       posts: [
         {
-          id: 'post-white-3d',
-          title: '纯白伪 3D 空间与 60FPS 批处理渲染实践',
-          excerpt: '舍弃厚重滤镜与全屏遮挡，用纯白背景、极细黑线透视走廊与单节点叙事，把流畅度与呼吸感同时拉满。',
-          category: '图形优化',
+          id: 'p-arch',
+          title: '当网页变成一座纯白拱廊美术馆',
           date: '2026-12-20',
-          accent: '#eb432a',
-          content: `## 为什么画面变轻，帧率却翻倍了？
+          color: '#e23d28',
+          content: `## 告别方格网，走进真实的建筑空间
 
-在浏览器渲染管线中，同时给大量卡片叠加动态 SVG 置换滤镜与高半径 \`backdrop-filter\` 会导致严重的 GPU 填充率瓶颈。
+相比生硬的科幻网格，连绵递进的**拱门柱廊**自带光线与节奏感。当你自然上下滚动页面，视线沿着极细的黑色透视线穿过一道道白色拱门，空间本身便成了作品的画框。
 
-## 三个立竿见影的优化手段
-
-1. **单节点舞台**：同一时间只渲染当前聚焦的单个节点，让纯白伪 3D 线条空间始终敞开呼吸。
-2. **Canvas 路径批处理**：按深度透明度分桶合并 \`beginPath() / stroke()\`，省去逐线创建渐变对象的开销。
-3. **无 SVG 滤镜的流体玻璃**：用轻度模糊叠加多层高光边缘与指针追踪镜面反射，既通透又丝滑。
-
-> 性能本身就是交互美学的一部分。`
+> 好的空间不争抢视线，只安静托住你放进去的东西。`
         },
         {
-          id: 'post-splatter-jigsaw',
-          title: '用颜料泼洒与拼图，打破博客千篇一律的卡片流',
-          excerpt: '信息不该只有整齐划一的矩形列表。让个人简介化作可打散磁吸的 3D 拼图，让节点切换伴随颜料飞溅。',
-          category: '交互设计',
-          date: '2026-12-14',
-          accent: '#1a56ff',
-          content: `## 赋予个人博客独特的记忆点
+          id: 'p-objects',
+          title: '用器物代替千篇一律的网页卡片',
+          date: '2026-12-13',
+          color: '#1a4fff',
+          content: `## 为什么是黑胶、画架与便签夹？
 
-当你向下滑动离开一个节点时，黑线空间向前推进，随机生成的有机颜料水滴从消失点泼洒而出，紧接着下一个节点带着弹簧过冲迎面浮现。
-
-- **拼图切片**：点击「打散拼图」，六块流体玻璃碎片在 3D 空间弹开，再一键磁吸拼合。
-- **多种浏览视角**：在文章节点中可以随时切换「立体单卡栈」「拼图画廊」与「泼墨时间轴」。`
+我们每天在屏幕上看过太多一模一样的圆角矩形卡片。把博客拆成几件熟悉的实体器物——立在展台上的透明立碑、真正咬合的透明拼图、画架上的玻璃画布、一碰就滑出唱片的黑胶套——阅读便重新有了触觉。`
         },
         {
-          id: 'post-spring-feel',
-          title: '弹性阻尼：让每一次轻触都有恰到好处的回弹',
-          excerpt: '通过轻量胡克弹簧求解器控制 3D 倾角、按压形变与拖拽回弹，在空闲时自动静默，不浪费一丝算力。',
-          category: '动效物理',
-          date: '2026-12-06',
-          accent: '#00a376',
-          content: `## 轻盈且克制的弹簧参数
+          id: 'p-splatter',
+          title: '一摊真实的颜料是如何落在数字白纸上的',
+          date: '2026-12-05',
+          color: '#eab000',
+          content: `## 有机边缘、飞溅触须与湿润高光
 
-弹簧不是越晃越好，而是要在「干脆利落」与「有弹性生命力」之间找到平衡：
-
-\`\`\`js
-const force = (target - val) * stiffness;
-vel += (force - vel * damping) * dt;
-val += vel * dt;
-\`\`\`
-
-试着用鼠标轻推主卡片，或在文章节点左右切换，感受阻尼恰到好处的弹性反馈。`
-        },
-        {
-          id: 'post-living-notes',
-          title: '随时可编辑的数字花园：阅读现场即写作现场',
-          excerpt: '打开顶部「编辑模式」，页面上的主标题、宣言、拼图切片与灵感标签全部原地可改，并支持 Markdown 实时预览。',
-          category: '随笔',
-          date: '2026-11-29',
-          accent: '#f0b100',
-          content: `## 零门槛记录
-
-点击右上角 **「编辑模式」**，带蓝色虚线框的内容都可以直接点击输入；点击 **「+ 写文章」** 则可打开分栏 Markdown 编辑器。所有内容保存在本地 \`localStorage\`，并可随时导出为 JSON 或 \`.md\` 文件。`
+真实的颜料泼洒从来不是规则几何图形，而是带有不规则液面张力、向外甩出的细长液滴以及周围散落的细密雾点。将这些图案预渲染为离屏位图后，在 60FPS 滚动中依然轻盈如羽。`
         }
       ]
     };
@@ -1470,10 +1245,9 @@ val += vel * dt;
         if (!raw) return structuredClone(DEFAULT_STATE);
         const p = JSON.parse(raw);
         return {
-          palette: p.palette || 'gallery',
           profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) },
-          puzzlePieces: Array.isArray(p.puzzlePieces) ? p.puzzlePieces : structuredClone(DEFAULT_STATE.puzzlePieces),
-          notes: Array.isArray(p.notes) ? p.notes : structuredClone(DEFAULT_STATE.notes),
+          jigsaw: Array.isArray(p.jigsaw) && p.jigsaw.length === 6 ? p.jigsaw : structuredClone(DEFAULT_STATE.jigsaw),
+          memos: Array.isArray(p.memos) ? p.memos : structuredClone(DEFAULT_STATE.memos),
           posts: Array.isArray(p.posts) ? p.posts : structuredClone(DEFAULT_STATE.posts)
         };
       } catch {
@@ -1483,35 +1257,139 @@ val += vel * dt;
 
     let state = loadState();
     let editMode = false;
-    let currentNode = 0;
-    let browseMode = 'deck'; // 'deck' | 'mosaic' | 'timeline'
-    let deckIndex = 0;
+    let recordViewMode = 'vinyl'; // 'vinyl' | 'polaroid'
     let puzzleScattered = false;
     let modalOpen = false;
-    let isTransitioning = false;
-
-    const nodes = Array.from(document.querySelectorAll('.spatial-node'));
-    const TOTAL_NODES = nodes.length;
 
     function saveState(silent = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (!silent) showToast('已保存到本地空间');
+        if (!silent) showToast('已保存到本地');
       } catch {
-        showToast('本地空间不足，建议导出 JSON');
+        showToast('存储失败，建议导出备份');
       }
     }
 
     /* ============================================================
-       2. HIGH-PERFORMANCE BATCHED WHITE 3D BLACK-LINE CANVAS + PAINT SPLATTER
+       2. REAL ORGANIC WET PAINT PUDDLE GENERATOR (Offscreen Stamps -> 0.05ms Draw!)
        ============================================================ */
-    const canvas = document.getElementById('spaceCanvas');
+    function createRealPaintPuddleStamp(color, seed = Math.random() * 999) {
+      const size = 340;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const c = off.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // Deterministic PRNG per stamp
+      let s = Math.floor(seed * 1000) || 137;
+      const rnd = () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+
+      c.save();
+      c.fillStyle = color;
+
+      // A. Central viscous organic puddle (32 multi-harmonic irregular lobes)
+      const lobes = 32;
+      const baseR = 48 + rnd() * 14;
+      const f1 = 2 + Math.floor(rnd() * 3);
+      const f2 = 5 + Math.floor(rnd() * 4);
+      const p1 = rnd() * 6.28, p2 = rnd() * 6.28;
+      const pts = [];
+      for (let i = 0; i < lobes; i++) {
+        const a = (Math.PI * 2 * i) / lobes;
+        const wobble =
+          Math.sin(a * f1 + p1) * 0.22 +
+          Math.cos(a * f2 + p2) * 0.14 +
+          (rnd() - 0.5) * 0.24;
+        // Occasional thick finger protruding from the main puddle
+        const finger = rnd() > 0.84 ? (0.35 + rnd() * 0.45) : 0;
+        const r = baseR * (1 + wobble + finger);
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+
+      c.beginPath();
+      const firstMidX = (pts[0][0] + pts[lobes - 1][0]) / 2;
+      const firstMidY = (pts[0][1] + pts[lobes - 1][1]) / 2;
+      c.moveTo(firstMidX, firstMidY);
+      for (let i = 0; i < lobes; i++) {
+        const cur = pts[i];
+        const nxt = pts[(i + 1) % lobes];
+        c.quadraticCurveTo(cur[0], cur[1], (cur[0] + nxt[0]) / 2, (cur[1] + nxt[1]) / 2);
+      }
+      c.closePath();
+      c.fill();
+
+      // B. Explosive radiating whip-streaks / paint tongues with bulbous tear-off tips
+      const streaks = 9 + Math.floor(rnd() * 6);
+      for (let i = 0; i < streaks; i++) {
+        const a = (Math.PI * 2 * i) / streaks + (rnd() - 0.5) * 0.5;
+        const len = baseR + 36 + rnd() * 78;
+        const wBase = 5 + rnd() * 7;
+        const wTip = 2 + rnd() * 4.5;
+        const perpX = -Math.sin(a), perpY = Math.cos(a);
+        const startDist = baseR * 0.7;
+        const sx = cx + Math.cos(a) * startDist;
+        const sy = cy + Math.sin(a) * startDist;
+        const ex = cx + Math.cos(a) * len;
+        const ey = cy + Math.sin(a) * len;
+        const midX = (sx + ex) / 2 + perpX * (rnd() - 0.5) * 14;
+        const midY = (sy + ey) / 2 + perpY * (rnd() - 0.5) * 14;
+
+        c.beginPath();
+        c.moveTo(sx + perpX * wBase, sy + perpY * wBase);
+        c.quadraticCurveTo(midX + perpX * 2, midY + perpY * 2, ex + perpX * wTip, ey + perpY * wTip);
+        c.arc(ex, ey, wTip * 1.45, a - Math.PI / 2, a + Math.PI / 2);
+        c.quadraticCurveTo(midX - perpX * 2, midY - perpY * 2, sx - perpX * wBase, sy - perpY * wBase);
+        c.closePath();
+        c.fill();
+
+        // Tear-off satellite drop just past the whip tip
+        if (rnd() > 0.25) {
+          const dropD = len + 10 + rnd() * 24;
+          const dr = 2.2 + rnd() * 5;
+          c.beginPath();
+          c.ellipse(cx + Math.cos(a) * dropD, cy + Math.sin(a) * dropD, dr * 1.35, dr * 0.85, a, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      // C. Fine spray mist & micro splatter specks around the puddle
+      for (let i = 0; i < 42; i++) {
+        const a = rnd() * Math.PI * 2;
+        const d = baseR * 1.05 + rnd() * 112;
+        const r = 0.9 + rnd() * 3.2;
+        c.globalAlpha = 0.68 + rnd() * 0.32;
+        c.beginPath();
+        c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // D. Subtle wet-acrylic specular sheen inside main puddle
+      c.globalAlpha = 0.24;
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.ellipse(cx - baseR * 0.24, cy - baseR * 0.26, baseR * 0.34, baseR * 0.14, -0.55, 0, Math.PI * 2);
+      c.fill();
+
+      c.restore();
+      return off;
+    }
+
+    // Pre-bake 6 hyper-detailed real paint puddle stamps once at startup (~5ms)
+    const paintStamps = PIGMENTS.map((col, idx) => createRealPaintPuddleStamp(col, 41 + idx * 17));
+
+    /* ============================================================
+       3. WHITE ARCHITECTURAL ARCHED GALLERY 3D SPACE (Real-World Space!)
+       ============================================================ */
+    const canvas = document.getElementById('galleryCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
-    const hudCoords = document.getElementById('hudCoords');
 
     let cw = window.innerWidth;
     let ch = window.innerHeight;
-    // Cap DPR to 1.5 for ultra-smooth 60-120fps on Retina/4K screens without pixel bloat
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     function resizeCanvas() {
@@ -1526,240 +1404,275 @@ val += vel * dt;
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-    if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(resizeCanvas).observe(document.documentElement);
+
+    // Persistent real paint puddles living in 3D depth along the gallery walk!
+    const galleryPuddles = [
+      { stamp: paintStamps[0], x: -340, y: 120, z: 320, scale: 1.05, rot: 0.3, bloom: 1 },
+      { stamp: paintStamps[1], x: 380, y: -70, z: 760, scale: 1.15, rot: -0.6, bloom: 1 },
+      { stamp: paintStamps[2], x: -390, y: -110, z: 1220, scale: 0.95, rot: 1.1, bloom: 1 },
+      { stamp: paintStamps[3], x: 350, y: 140, z: 1680, scale: 1.1, rot: 0.2, bloom: 1 },
+      { stamp: paintStamps[4], x: -290, y: 90, z: 2140, scale: 0.9, rot: -0.9, bloom: 1 }
+    ];
+
+    // Interactive click-to-splash puddles that bloom onto the white gallery!
+    const liveSplashes = [];
+    let splashColorIdx = 0;
+
+    function addInteractiveSplash(screenX, screenY) {
+      const col = PIGMENTS[splashColorIdx++ % PIGMENTS.length];
+      const stamp = createRealPaintPuddleStamp(col, Math.random() * 900);
+      liveSplashes.push({
+        stamp,
+        x: screenX,
+        y: screenY,
+        rot: Math.random() * 6.28,
+        scale: 0.12,
+        targetScale: 0.65 + Math.random() * 0.45,
+        alpha: 0.92
+      });
+      if (liveSplashes.length > 10) liveSplashes.shift();
     }
 
-    // Smooth camera springs (lightweight inline values)
-    const cam = { x: 0, y: 0, tx: 0, ty: 0, z: 0, tz: 0, vz: 0 };
-
-    // Dynamic Paint Splatters & Accent Specks living inside the 3D white space!
-    const splatters = [];
-    const ambientAccents = Array.from({ length: 14 }, (_, i) => ({
-      x: ((i * 271) % 1200) - 600,
-      y: ((i * 193) % 760) - 380,
-      z: 180 + i * 145,
-      kind: i % 3, // 0: cross +, 1: crisp dot, 2: hollow ring
-      colorIdx: i % 4
-    }));
-
-    function spawnPaintSplatter(originX = cw * 0.5, originY = ch * 0.48, count = 26, zBurst = true) {
-      const colors = PALETTES[state.palette] || PALETTES.gallery;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = 180 + Math.random() * 540;
-        splatters.push({
-          x: originX + (Math.random() - 0.5) * 40,
-          y: originY + (Math.random() - 0.5) * 40,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: 4 + Math.random() * (i % 5 === 0 ? 22 : 10),
-          stretch: 1 + Math.random() * 1.4,
-          rot: angle,
-          color: colors[i % colors.length],
-          life: 1.0,
-          decay: zBurst ? (0.85 + Math.random() * 0.55) : (0.55 + Math.random() * 0.4)
-        });
-      }
-      // Cap total active splatter particles for guaranteed constant FPS
-      if (splatters.length > 90) splatters.splice(0, splatters.length - 90);
-    }
-
-    // Click empty white space to flick subtle artistic paint droplets
     window.addEventListener('pointerdown', (e) => {
       if (modalOpen) return;
-      if (e.target.closest('.glass-vessel, .puzzle-piece, .mosaic-tile, .top-chrome, .depth-rail, .bottom-chrome, .explorer-bar, .jigsaw-header, button, input, textarea')) return;
-      spawnPaintSplatter(e.clientX, e.clientY, 12, false);
+      if (e.target.closest('.plaque-wrap, .jigsaw-board, .easel-assembly, .vinyl-item, .polaroid-card, .clipboard-obj, .top-bar, .scroll-dots, button, input, textarea, a')) return;
+      addInteractiveSplash(e.clientX, e.clientY);
     });
 
-    function proj(x, y, z, cx, cy, fov) {
+    const cam = { x: 0, y: 0, tx: 0, ty: 0, scroll: window.scrollY, targetScroll: window.scrollY };
+
+    window.addEventListener('pointermove', (e) => {
+      cam.tx = (e.clientX / cw - 0.5) * 2;
+      cam.ty = (e.clientY / ch - 0.5) * 2;
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      cam.targetScroll = window.scrollY;
+    }, { passive: true });
+
+    function p3(x, y, z, cx, cy, fov) {
       const d = fov + z;
-      if (d <= 20) return null;
+      if (d <= 24) return null;
       const s = fov / d;
       return [cx + x * s, cy + y * s, s];
     }
 
-    let zPulse = 0;
+    // Draw a serene white modernist ARCHED GALLERY CORRIDOR (zero boxy ceiling grids!)
+    function drawGallerySpace(dt) {
+      cam.x += (cam.tx - cam.x) * Math.min(1, dt * 6);
+      cam.y += (cam.ty - cam.y) * Math.min(1, dt * 6);
+      cam.scroll += (cam.targetScroll - cam.scroll) * Math.min(1, dt * 10);
 
-    function renderWhiteSpace(dt) {
-      // Smooth camera damping
-      cam.x += (cam.tx - cam.x) * Math.min(1, dt * 7);
-      cam.y += (cam.ty - cam.y) * Math.min(1, dt * 7);
-
-      // Spring-driven Z travel between nodes
-      const fz = (cam.tz - cam.z) * 42;
-      cam.vz = (cam.vz + fz * dt) * Math.exp(-8.5 * dt);
-      cam.z += cam.vz * dt;
-      zPulse *= Math.exp(-4.5 * dt);
-
-      // 1. Pure crisp gallery white fill
-      ctx.fillStyle = '#f8f9fb';
+      // Pure white gallery paper background
+      ctx.fillStyle = '#fcfcfd';
       ctx.fillRect(0, 0, cw, ch);
 
-      const fov = Math.min(cw, ch) * 0.72 + 220;
-      const cx = cw * 0.5 - cam.x * 90;
-      const cy = ch * 0.48 - cam.y * 65;
+      const fov = Math.min(cw, ch) * 0.78 + 200;
+      const cx = cw * 0.5 - cam.x * 75;
+      const cy = ch * 0.49 - cam.y * 45;
 
-      const planeY = Math.max(240, ch * 0.39);
-      const halfW = Math.max(960, cw * 0.92);
-      const maxZ = 2000;
-      const minZ = -120;
-      const zStep = 220;
-      const zMod = ((cam.z * 1.15) % zStep + zStep) % zStep;
+      // Real architectural corridor proportions: tall gallery walls + semicircular Roman/modernist arches
+      const corridorHalfW = Math.max(480, cw * 0.44);
+      const floorY = Math.max(255, ch * 0.40);
+      const springY = -Math.max(70, ch * 0.11); // Where the vertical columns meet the curved arch!
+      const archRadius = corridorHalfW;
 
-      // 2. BATCHED Longitudinal Black Perspective Lines (Floor & Ceiling) — 1 single stroke call!
+      const archSpacing = 360;
+      const maxZ = 2520;
+      const zTravel = cam.scroll * 0.62;
+      const zOffset = ((zTravel % archSpacing) + archSpacing) % archSpacing;
+
+      // 1. Subtle architectural perspective guidelines (floor baseboard + arch spring cornice lines only)
       ctx.beginPath();
-      const cols = 10;
-      for (let i = -cols / 2; i <= cols / 2; i++) {
-        const wx = (i / (cols / 2)) * halfW - cam.x * 65;
-        const p1Top = proj(wx, -planeY - cam.y * 35, minZ, cx, cy, fov);
-        const p2Top = proj(wx, -planeY - cam.y * 35, maxZ, cx, cy, fov);
-        const p1Bot = proj(wx, planeY - cam.y * 35, minZ, cx, cy, fov);
-        const p2Bot = proj(wx, planeY - cam.y * 35, maxZ, cx, cy, fov);
-        if (p1Top && p2Top) { ctx.moveTo(p1Top[0], p1Top[1]); ctx.lineTo(p2Top[0], p2Top[1]); }
-        if (p1Bot && p2Bot) { ctx.moveTo(p1Bot[0], p1Bot[1]); ctx.lineTo(p2Bot[0], p2Bot[1]); }
-      }
-      ctx.strokeStyle = 'rgba(17, 20, 25, 0.14)';
+      const nearFloorL = p3(-corridorHalfW - cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
+      const farFloorL  = p3(-corridorHalfW - cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
+      const nearFloorR = p3( corridorHalfW - cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
+      const farFloorR  = p3( corridorHalfW - cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
+      const nearCornL  = p3(-corridorHalfW - cam.x * 40, springY - cam.y * 25, -80, cx, cy, fov);
+      const farCornL   = p3(-corridorHalfW - cam.x * 40, springY - cam.y * 25, maxZ, cx, cy, fov);
+      const nearCornR  = p3( corridorHalfW - cam.x * 40, springY - cam.y * 25, -80, cx, cy, fov);
+      const farCornR   = p3( corridorHalfW - cam.x * 40, springY - cam.y * 25, maxZ, cx, cy, fov);
+      // Center gallery walkway line on floor (architectural stone seam)
+      const nearCenter = p3(-cam.x * 40, floorY - cam.y * 25, -80, cx, cy, fov);
+      const farCenter  = p3(-cam.x * 40, floorY - cam.y * 25, maxZ, cx, cy, fov);
+
+      if (nearFloorL && farFloorL) { ctx.moveTo(nearFloorL[0], nearFloorL[1]); ctx.lineTo(farFloorL[0], farFloorL[1]); }
+      if (nearFloorR && farFloorR) { ctx.moveTo(nearFloorR[0], nearFloorR[1]); ctx.lineTo(farFloorR[0], farFloorR[1]); }
+      if (nearCornL && farCornL)   { ctx.moveTo(nearCornL[0], nearCornL[1]);   ctx.lineTo(farCornL[0], farCornL[1]); }
+      if (nearCornR && farCornR)   { ctx.moveTo(nearCornR[0], nearCornR[1]);   ctx.lineTo(farCornR[0], farCornR[1]); }
+      if (nearCenter && farCenter) { ctx.moveTo(nearCenter[0], nearCenter[1]); ctx.lineTo(farCenter[0], farCenter[1]); }
+      ctx.strokeStyle = 'rgba(20, 23, 29, 0.13)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // 3. BATCHED Perspective Cross-Section Frames (2 depth buckets -> only 2 stroke calls!)
-      const nearPath = new Path2D();
-      const farPath = new Path2D();
+      // 2. Receding Modernist Archways & Gallery Columns (Batched into 2 crisp black ink buckets)
+      const nearArches = new Path2D();
+      const farArches = new Path2D();
 
-      for (let baseZ = 0; baseZ <= maxZ; baseZ += zStep) {
-        let z = baseZ - zMod;
-        if (z < minZ) z += maxZ + zStep;
-        const ratio = 1 - Math.max(0, Math.min(1, (z - minZ) / (maxZ - minZ)));
-        if (ratio < 0.08) continue;
+      for (let baseZ = 0; baseZ <= maxZ; baseZ += archSpacing) {
+        let z = baseZ - zOffset;
+        if (z < -60) z += maxZ + archSpacing;
+        const depth = 1 - Math.max(0, Math.min(1, z / maxZ));
+        if (depth < 0.06) continue;
 
-        const yT = -planeY - cam.y * 35;
-        const yB = planeY - cam.y * 35;
-        const xL = -halfW - cam.x * 65;
-        const xR = halfW - cam.x * 65;
+        const target = depth > 0.42 ? nearArches : farArches;
+        const ox = -cam.x * 40;
+        const oy = -cam.y * 25;
 
-        const tl = proj(xL, yT, z, cx, cy, fov);
-        const tr = proj(xR, yT, z, cx, cy, fov);
-        const bl = proj(xL, yB, z, cx, cy, fov);
-        const br = proj(xR, yB, z, cx, cy, fov);
-        if (!tl || !tr || !bl || !br) continue;
+        const bL = p3(-corridorHalfW + ox, floorY + oy, z, cx, cy, fov);
+        const sL = p3(-corridorHalfW + ox, springY + oy, z, cx, cy, fov);
+        const sR = p3( corridorHalfW + ox, springY + oy, z, cx, cy, fov);
+        const bR = p3( corridorHalfW + ox, floorY + oy, z, cx, cy, fov);
+        const archCenter = p3(ox, springY + oy, z, cx, cy, fov);
 
-        const target = ratio > 0.45 ? nearPath : farPath;
-        // Floor + ceiling + side corridor verticals
-        target.moveTo(tl[0], tl[1]); target.lineTo(tr[0], tr[1]);
-        target.moveTo(bl[0], bl[1]); target.lineTo(br[0], br[1]);
-        target.moveTo(tl[0], tl[1]); target.lineTo(bl[0], bl[1]);
-        target.moveTo(tr[0], tr[1]); target.lineTo(br[0], br[1]);
+        if (!bL || !sL || !sR || !bR || !archCenter) continue;
 
-        // Inner crisp architectural framing square every 2nd depth ring
-        if ((Math.round(baseZ / zStep) % 2) === 0) {
-          const fw = halfW * 0.5;
-          const fh = planeY * 0.78;
-          const ftl = proj(-fw - cam.x * 50, -fh - cam.y * 30, z, cx, cy, fov);
-          const ftr = proj(fw - cam.x * 50, -fh - cam.y * 30, z, cx, cy, fov);
-          const fbl = proj(-fw - cam.x * 50, fh - cam.y * 30, z, cx, cy, fov);
-          const fbr = proj(fw - cam.x * 50, fh - cam.y * 30, z, cx, cy, fov);
-          if (ftl && ftr && fbl && fbr) {
-            target.moveTo(ftl[0], ftl[1]);
-            target.lineTo(ftr[0], ftr[1]);
-            target.lineTo(fbr[0], fbr[1]);
-            target.lineTo(fbl[0], fbl[1]);
-            target.closePath();
-          }
+        const rScreen = archRadius * archCenter[2];
+
+        // Outer architectural arch: left column -> curved vault -> right column
+        target.moveTo(bL[0], bL[1]);
+        target.lineTo(sL[0], sL[1]);
+        target.arc(archCenter[0], archCenter[1], rScreen, Math.PI, 0, false);
+        target.lineTo(bR[0], bR[1]);
+
+        // Subtle inner arch molding thickness (gives authentic sculptural depth!)
+        const innerR = rScreen * 0.92;
+        if (innerR > 18) {
+          target.moveTo(archCenter[0] - innerR, bL[1]);
+          target.lineTo(archCenter[0] - innerR, archCenter[1]);
+          target.arc(archCenter[0], archCenter[1], innerR, Math.PI, 0, false);
+          target.lineTo(archCenter[0] + innerR, bR[1]);
         }
+
+        // Clean architectural floor stone divider line between columns
+        target.moveTo(bL[0], bL[1]);
+        target.lineTo(bR[0], bR[1]);
       }
 
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(17, 20, 25, 0.08)';
-      ctx.stroke(farPath);
-      ctx.strokeStyle = `rgba(17, 20, 25, ${(0.20 + zPulse * 0.16).toFixed(3)})`;
-      ctx.stroke(nearPath);
+      ctx.strokeStyle = 'rgba(20, 23, 29, 0.09)';
+      ctx.stroke(farArches);
+      ctx.strokeStyle = 'rgba(20, 23, 29, 0.22)';
+      ctx.stroke(nearArches);
 
-      // 4. Crisp Horizon Line & Minimal Vanishing Point Architectural Crosshair
-      ctx.beginPath();
-      ctx.moveTo(0, cy); ctx.lineTo(cw, cy);
-      ctx.moveTo(cx - 22, cy); ctx.lineTo(cx + 22, cy);
-      ctx.moveTo(cx, cy - 22); ctx.lineTo(cx, cy + 22);
-      ctx.strokeStyle = 'rgba(17, 20, 25, 0.16)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // 5. Minimal Artistic Floating Accents (点缀: tiny colored dots, + marks & rings in 3D space)
-      const colors = PALETTES[state.palette] || PALETTES.gallery;
-      for (let i = 0; i < ambientAccents.length; i++) {
-        const a = ambientAccents[i];
-        let az = (a.z - cam.z * 0.85) % 2000;
-        if (az < 80) az += 2000;
-        const p = proj(a.x - cam.x * 60, a.y - cam.y * 45, az, cx, cy, fov);
-        if (!p) continue;
-        const alpha = Math.max(0, Math.min(0.72, (1 - az / 2000) * 0.85));
-        const sz = Math.max(2, 6 * p[2]);
-
-        ctx.globalAlpha = alpha;
-        const col = colors[a.colorIdx % colors.length];
-        if (a.kind === 0) {
-          ctx.strokeStyle = '#111419';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(p[0] - sz, p[1]); ctx.lineTo(p[0] + sz, p[1]);
-          ctx.moveTo(p[0], p[1] - sz); ctx.lineTo(p[0], p[1] + sz);
-          ctx.stroke();
-        } else if (a.kind === 1) {
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(p[0], p[1], sz * 0.7, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.arc(p[0], p[1], sz * 1.05, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // 6. Kinetic Paint Splatter Particles (颜料泼洒过渡与点击互动)
-      for (let i = splatters.length - 1; i >= 0; i--) {
-        const s = splatters[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.vx *= Math.exp(-3.8 * dt);
-        s.vy *= Math.exp(-3.8 * dt);
-        s.life -= s.decay * dt;
-        if (s.life <= 0.01) {
-          splatters.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.min(0.88, s.life * 0.92);
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.rot);
-        ctx.fillStyle = s.color;
+      // 3. Distant Architectural Oculus Window at Vanishing End of the Gallery
+      const farEnd = p3(-cam.x * 40, springY * 0.25 - cam.y * 25, maxZ * 0.95, cx, cy, fov);
+      if (farEnd) {
+        const endR = Math.max(16, 120 * farEnd[2]);
         ctx.beginPath();
-        ctx.ellipse(0, 0, s.r * s.stretch, s.r * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(farEnd[0], farEnd[1], endR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(20, 23, 29, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 4. Real Wet Paint Puddles splashed onto the Gallery Walls/Floor in 3D parallax!
+      for (let i = 0; i < galleryPuddles.length; i++) {
+        const gp = galleryPuddles[i];
+        let pz = (gp.z - zTravel) % 2300;
+        if (pz < 40) pz += 2300;
+        const projPt = p3(gp.x - cam.x * 55, gp.y - cam.y * 35, pz, cx, cy, fov);
+        if (!projPt) continue;
+        const alpha = Math.max(0, Math.min(0.82, (1 - pz / 2300) * 1.1));
+        if (alpha < 0.04) continue;
+        const drawSz = 310 * gp.scale * projPt[2];
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(projPt[0], projPt[1]);
+        ctx.rotate(gp.rot);
+        ctx.drawImage(gp.stamp, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
+        ctx.restore();
+      }
+
+      // 5. User-Clicked Interactive Paint Puddles blooming smoothly!
+      for (let i = 0; i < liveSplashes.length; i++) {
+        const ls = liveSplashes[i];
+        ls.scale += (ls.targetScale - ls.scale) * Math.min(1, dt * 11);
+        const drawSz = 260 * ls.scale;
+        ctx.save();
+        ctx.globalAlpha = ls.alpha;
+        ctx.translate(ls.x, ls.y);
+        ctx.rotate(ls.rot);
+        ctx.drawImage(ls.stamp, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
         ctx.restore();
       }
     }
 
     /* ============================================================
-       3. LIGHTWEIGHT ELASTIC 3D VESSEL ENGINE (Zero Layout Thrashing)
+       4. CONTINUOUS SCROLL-DRIVEN 3D DEPTH EMERGENCE (Native Window Scroll!)
        ============================================================ */
-    const activeVessels = new Map();
+    const stops = Array.from(document.querySelectorAll('.gallery-stop'));
+    const stopStages = stops.map((s) => s.querySelector('.stop-stage'));
+    const dotBtns = Array.from(document.querySelectorAll('.scroll-dot'));
 
-    class ElasticVessel {
+    function updateScroll3D() {
+      const vh = window.innerHeight || 800;
+      const scrollY = cam.scroll;
+      let closestIdx = 0;
+      let closestDist = Infinity;
+
+      for (let i = 0; i < stops.length; i++) {
+        const stopTop = stops[i].offsetTop;
+        // rel = 0 when section is dead center in viewport; +1 when below (approaching from deep Z); -1 when scrolled past above
+        const rel = (stopTop - scrollY) / vh;
+        const absRel = Math.abs(rel);
+
+        if (absRel < closestDist) {
+          closestDist = absRel;
+          closestIdx = i;
+        }
+
+        const stage = stopStages[i];
+        // Skip heavy style writes for sections far offscreen
+        if (absRel > 1.55) {
+          if (stage.style.opacity !== '0') stage.style.opacity = '0';
+          continue;
+        }
+
+        // Approaching from below -> emerges smoothly OUT of deep Z-space of the white arched gallery!
+        // Leaving upward -> gently glides past camera along +Z!
+        let tz = 0, rx = 0, sc = 1, op = 1;
+        if (rel > 0) {
+          const t = Math.min(1, rel);
+          tz = -t * t * 620;
+          rx = t * 14;
+          sc = 1 - t * 0.28;
+          op = Math.max(0, 1 - t * 1.15);
+        } else {
+          const t = Math.min(1, -rel);
+          tz = t * t * 240;
+          rx = -t * 9;
+          sc = 1 + t * 0.1;
+          op = Math.max(0, 1 - t * 1.25);
+        }
+
+        stage.style.transform = `translate3d(0, 0, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        stage.style.opacity = op.toFixed(3);
+      }
+
+      dotBtns.forEach((b, i) => b.classList.toggle('active', i === closestIdx));
+    }
+
+    dotBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.querySelector(btn.dataset.target);
+        target?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    /* ============================================================
+       5. LIGHTWEIGHT ELASTIC 3D SPRING PHYSICS ON REAL-WORLD OBJECTS
+       ============================================================ */
+    const elasticObjects = new Map();
+
+    class ElasticObject {
       constructor(el) {
         this.el = el;
-        this.rx = 0; this.ry = 0; this.tx = 0; this.ty = 0; this.tz = 0;
-        this.sx = 1; this.sy = 1;
-        this.trx = 0; this.try = 0; this.ttx = 0; this.tty = 0; this.ttz = 0;
-        this.tsx = 1; this.tsy = 1;
-        this.vrx = 0; this.vry = 0; this.vtx = 0; this.vty = 0; this.vtz = 0;
-        this.vsx = 0; this.vsy = 0;
+        this.rx = 0; this.ry = 0; this.tz = 0; this.sx = 1; this.sy = 1;
+        this.trx = 0; this.try = 0; this.ttz = 0; this.tsx = 1; this.tsy = 1;
+        this.vrx = 0; this.vry = 0; this.vtz = 0; this.vsx = 0; this.vsy = 0;
         this.rect = null;
-        this.dragging = false;
-        this.dragX = 0; this.dragY = 0;
         this.dirty = false;
         this.bind();
       }
@@ -1769,7 +1682,7 @@ val += vel * dt;
           this.rect = el.getBoundingClientRect();
           this.ttz = 16;
           this.dirty = true;
-          el.style.setProperty('--sheen-op', '0.9');
+          el.style.setProperty('--sheen-op', '0.88');
         });
         el.addEventListener('pointermove', (e) => {
           if (!this.rect) this.rect = el.getBoundingClientRect();
@@ -1779,57 +1692,32 @@ val += vel * dt;
           const py = (e.clientY - r.top) / r.height;
           el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
           el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-
-          if (this.dragging && !editMode) {
-            const dx = e.clientX - this.dragX;
-            const dy = e.clientY - this.dragY;
-            const cap = (v) => Math.sign(v) * Math.min(28, Math.pow(Math.abs(v), 0.72) * 2);
-            this.ttx = cap(dx);
-            this.tty = cap(dy);
-            this.try = cap(dx) * 0.35;
-            this.trx = -cap(dy) * 0.35;
-            this.dirty = true;
-            return;
-          }
-          const nx = (px - 0.5) * 2;
-          const ny = (py - 0.5) * 2;
-          this.try = nx * 6.5;
-          this.trx = -ny * 5.5;
-          this.ttx = nx * 4;
-          this.tty = ny * 3;
+          this.try = (px - 0.5) * 12;
+          this.trx = -(py - 0.5) * 10;
           this.dirty = true;
         });
         el.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('button, input, textarea, [contenteditable="true"]')) return;
-          this.dragging = true;
-          this.dragX = e.clientX;
-          this.dragY = e.clientY;
-          this.ttz = -8;
-          this.tsx = 1.02; this.tsy = 0.975;
-          this.vsx += 0.32; this.vsy -= 0.32;
+          if (e.target.closest('button, input, textarea, a, [contenteditable="true"]')) return;
+          this.ttz = -10;
+          this.tsx = 1.022; this.tsy = 0.976;
+          this.vsx += 0.3; this.vsy -= 0.3;
           this.dirty = true;
         });
-        this._onUp = () => {
-          if (!this.dragging) return;
-          this.dragging = false;
-          this.ttz = 12;
-          this.tsx = 1; this.tsy = 1;
-          this.vsx -= 0.36; this.vsy += 0.4;
-          this.ttx = 0; this.tty = 0;
-          this.dirty = true;
+        const release = () => {
+          if (this.tsx !== 1 || this.tsy !== 1) {
+            this.ttz = 12;
+            this.tsx = 1; this.tsy = 1;
+            this.vsx -= 0.32; this.vsy += 0.36;
+            this.dirty = true;
+          }
         };
-        window.addEventListener('pointerup', this._onUp);
+        window.addEventListener('pointerup', release);
         el.addEventListener('pointerleave', () => {
           this.rect = null;
-          this.dragging = false;
-          this.trx = 0; this.try = 0; this.ttx = 0; this.tty = 0; this.ttz = 0;
-          this.tsx = 1; this.tsy = 1;
+          this.trx = 0; this.try = 0; this.ttz = 0; this.tsx = 1; this.tsy = 1;
           this.dirty = true;
-          el.style.setProperty('--sheen-op', '0.55');
+          el.style.setProperty('--sheen-op', '0.5');
         });
-      }
-      destroy() {
-        window.removeEventListener('pointerup', this._onUp);
       }
       step(dt) {
         if (!this.dirty) return;
@@ -1840,495 +1728,295 @@ val += vel * dt;
         };
         [this.rx, this.vrx] = sp(this.rx, this.trx, this.vrx);
         [this.ry, this.vry] = sp(this.ry, this.try, this.vry);
-        [this.tx, this.vtx] = sp(this.tx, this.ttx, this.vtx);
-        [this.ty, this.vty] = sp(this.ty, this.tty, this.vty);
         [this.tz, this.vtz] = sp(this.tz, this.ttz, this.vtz);
         [this.sx, this.vsx] = sp(this.sx, this.tsx, this.vsx);
         [this.sy, this.vsy] = sp(this.sy, this.tsy, this.vsy);
-
-        this.el.style.transform = `translate3d(${this.tx.toFixed(1)}px,${this.ty.toFixed(1)}px,${this.tz.toFixed(1)}px) rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg) scale3d(${this.sx.toFixed(3)},${this.sy.toFixed(3)},1)`;
-
-        const mag = Math.abs(this.rx - this.trx) + Math.abs(this.ry - this.try) + Math.abs(this.tz - this.ttz) + Math.abs(this.sx - this.tsx) + Math.abs(this.vrx) + Math.abs(this.vtz);
-        if (mag < 0.02) {
+        this.el.style.transform = `translate3d(0,0,${this.tz.toFixed(1)}px) rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg) scale3d(${this.sx.toFixed(3)},${this.sy.toFixed(3)},1)`;
+        if (Math.abs(this.rx - this.trx) + Math.abs(this.ry - this.try) + Math.abs(this.tz - this.ttz) + Math.abs(this.sx - this.tsx) + Math.abs(this.vrx) < 0.02) {
           this.dirty = false;
         }
       }
     }
 
-    function bindElasticVessels() {
-      for (const [el, inst] of activeVessels) {
-        if (!el.isConnected) {
-          inst.destroy();
-          activeVessels.delete(el);
-        }
-      }
-      document.querySelectorAll('[data-elastic="1"]').forEach((el) => {
-        if (!activeVessels.has(el)) activeVessels.set(el, new ElasticVessel(el));
-      });
-    }
-
-    /* ============================================================
-       4. SINGLE-NODE 3D DEPTH TRANSITION ENGINE (Scroll = Travel Along Z)
-       ============================================================ */
-    const nodeAnims = new Map();
-
-    function setNodeImmediate(index) {
-      nodes.forEach((n, i) => {
-        if (i === index) {
-          n.classList.add('mounted', 'interactive');
-          n.style.transform = 'translate3d(0,0,0) rotateX(0deg) scale(1)';
-          n.style.opacity = '1';
-        } else {
-          n.classList.remove('mounted', 'interactive');
-        }
-      });
-      updateChromeForNode(index);
-    }
-
-    function goToNode(targetIdx, dirOverride = 0) {
-      const nextIdx = Math.max(0, Math.min(TOTAL_NODES - 1, targetIdx));
-      if (nextIdx === currentNode || isTransitioning) return;
-
-      isTransitioning = true;
-      const prevIdx = currentNode;
-      const direction = dirOverride || (nextIdx > prevIdx ? 1 : -1);
-      const prevEl = nodes[prevIdx];
-      const nextEl = nodes[nextIdx];
-      currentNode = nextIdx;
-
-      // Advance pseudo-3D black-line camera along Z-axis!
-      cam.tz += direction * 520;
-      zPulse = 1.0;
-
-      // Paint Splatter burst during transition!
-      const transitionStyle = nextEl.dataset.transition || 'splatter';
-      spawnPaintSplatter(cw * 0.5, ch * 0.48, transitionStyle === 'splatter' ? 28 : 14, true);
-
-      // Prepare incoming node deep in Z-space (from vanishing point when scrolling down, or from foreground when scrolling up)
-      prevEl.classList.remove('interactive');
-      nextEl.classList.add('mounted', 'interactive');
-
-      // If entering Jigsaw node, fly pieces in from scattered 3D positions & snap together!
-      if (nextIdx === 1) {
-        animateJigsawEntrance();
-      }
-
-      const startTime = performance.now();
-      const duration = 620;
-
-      function stepTransition(now) {
-        const rawT = Math.min(1, (now - startTime) / duration);
-        // Elastic ease-out with subtle overshoot for incoming node
-        const easeOutBack = (t) => {
-          const c1 = 1.45, c3 = c1 + 1;
-          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-        };
-        const easeInCubic = (t) => t * t * t;
-
-        // Outgoing node: flies past camera (+460px Z) if scrolling forward, or recedes (-680px Z) if going back
-        const outT = Math.min(1, rawT * 1.35);
-        const outZ = direction > 0 ? easeInCubic(outT) * 440 : -easeInCubic(outT) * 620;
-        const outRx = direction > 0 ? -outT * 12 : outT * 14;
-        const outScale = direction > 0 ? (1 + outT * 0.22) : (1 - outT * 0.35);
-        const outOp = Math.max(0, 1 - outT * 1.15);
-        prevEl.style.transform = `translate3d(0, ${(direction > 0 ? -36 : 36) * outT}px, ${outZ.toFixed(1)}px) rotateX(${outRx.toFixed(2)}deg) scale(${outScale.toFixed(3)})`;
-        prevEl.style.opacity = outOp.toFixed(3);
-
-        // Incoming node: emerges straight out of the white black-line 3D vanishing point!
-        const inProgress = easeOutBack(rawT);
-        const startZ = direction > 0 ? -820 : 380;
-        const inZ = startZ * (1 - inProgress);
-        const inRx = (direction > 0 ? 16 : -12) * (1 - inProgress);
-        const inScale = (direction > 0 ? 0.56 : 1.18) + (1 - (direction > 0 ? 0.56 : 1.18)) * inProgress;
-        const inOp = Math.min(1, rawT * 1.75);
-        nextEl.style.transform = `translate3d(0, 0, ${inZ.toFixed(1)}px) rotateX(${inRx.toFixed(2)}deg) scale(${inScale.toFixed(3)})`;
-        nextEl.style.opacity = inOp.toFixed(3);
-
-        if (rawT < 1) {
-          requestAnimationFrame(stepTransition);
-        } else {
-          prevEl.classList.remove('mounted');
-          nextEl.style.transform = 'translate3d(0,0,0) rotateX(0deg) scale(1)';
-          nextEl.style.opacity = '1';
-          isTransitioning = false;
-        }
-      }
-
-      updateChromeForNode(nextIdx);
-      requestAnimationFrame(stepTransition);
-    }
-
-    function updateChromeForNode(idx) {
-      const numStr = String(idx + 1).padStart(2, '0');
-      const totStr = String(TOTAL_NODES).padStart(2, '0');
-      document.getElementById('nodeCounter').textContent = `NODE ${numStr} / ${totStr}`;
-      document.querySelectorAll('.rail-item').forEach((item, i) => {
-        item.classList.toggle('active', i === idx);
-      });
-      const cueText = document.getElementById('scrollCueText');
-      const cueBtn = document.getElementById('btnNextNode');
-      if (idx === TOTAL_NODES - 1) {
-        cueText.textContent = '返回起始节点 01';
-        cueBtn.lastElementChild.textContent = '↑';
-      } else {
-        const nextName = nodes[idx + 1]?.dataset.name || '下一节点';
-        cueText.textContent = `向下滑动 · ${nextName}`;
-        cueBtn.lastElementChild.textContent = '↓';
-      }
-    }
-
-    // Wheel / Trackpad / Touch / Keyboard Navigation Between Nodes
-    let wheelLockUntil = 0;
-    window.addEventListener('wheel', (e) => {
-      if (modalOpen) return;
-      // Allow inner timeline scroll if cursor is inside scrollable timeline
-      const scrollBox = e.target.closest('.timeline-vessel');
-      if (scrollBox) {
-        const atTop = scrollBox.scrollTop <= 0;
-        const atBot = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 2;
-        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBot)) return;
-      }
-      if (Math.abs(e.deltaY) < 18) return;
-      const now = performance.now();
-      if (now < wheelLockUntil || isTransitioning) return;
-      wheelLockUntil = now + 720;
-      if (e.deltaY > 0) goToNode(currentNode + 1, 1);
-      else goToNode(currentNode - 1, -1);
-    }, { passive: true });
-
-    let touchY = null;
-    window.addEventListener('touchstart', (e) => {
-      if (modalOpen) return;
-      touchY = e.touches[0].clientY;
-    }, { passive: true });
-    window.addEventListener('touchend', (e) => {
-      if (modalOpen || touchY === null) return;
-      const dy = touchY - e.changedTouches[0].clientY;
-      touchY = null;
-      if (Math.abs(dy) < 42) return;
-      if (dy > 0) goToNode(currentNode + 1, 1);
-      else goToNode(currentNode - 1, -1);
-    }, { passive: true });
-
-    window.addEventListener('keydown', (e) => {
-      if (modalOpen) {
-        if (e.key === 'Escape') closeModal();
-        return;
-      }
-      if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goToNode(currentNode + 1, 1); }
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goToNode(currentNode - 1, -1); }
-      else if (e.key === 'ArrowRight' && currentNode === 3 && browseMode === 'deck') stepDeck(1);
-      else if (e.key === 'ArrowLeft' && currentNode === 3 && browseMode === 'deck') stepDeck(-1);
+    document.querySelectorAll('[data-elastic="1"]').forEach((el) => {
+      elasticObjects.set(el, new ElasticObject(el));
     });
 
     /* ============================================================
-       5. NODE 02: INTERACTIVE 3D LIQUID-GLASS JIGSAW PUZZLE (拼图)
+       6. OBJECT 2: REAL INTERLOCKING CURVED-TAB GLASS JIGSAW (SVG Cut Paths!)
        ============================================================ */
-    function renderJigsaw() {
-      const grid = document.getElementById('jigsawGrid');
-      grid.innerHTML = state.puzzlePieces.map((p, i) => `
-        <div class="puzzle-piece" data-piece-idx="${i}" data-tab="${p.tab}">
-          <div class="piece-index">
-            <span>PIECE // ${escapeHtml(p.num)}</span>
-            <span class="piece-dot" style="background:${p.color};"></span>
-          </div>
-          <div>
-            <div class="piece-title" data-puzzle-field="title" data-idx="${i}" contenteditable="${editMode}">${escapeHtml(p.title)}</div>
-            <p class="piece-desc" data-puzzle-field="desc" data-idx="${i}" contenteditable="${editMode}">${escapeHtml(p.desc)}</p>
-          </div>
-        </div>
-      `).join('');
+    // Exact mathematically interlocking 3x2 jigsaw piece SVG paths in a 600x380 board
+    const JIGSAW_PATHS = [
+      // Top-Left (0,0 -> 200,190): right tab OUT, bottom socket IN
+      {
+        d: 'M 24 0 H 200 V 66 C 200 66 232 58 232 95 C 232 132 200 124 200 124 V 190 H 128 C 128 190 136 160 100 160 C 64 160 72 190 72 190 H 0 V 24 Q 0 0 24 0 Z',
+        lx: 16.5, ly: 24
+      },
+      // Top-Mid (200,0 -> 400,190): left socket IN, right socket IN, bottom tab OUT
+      {
+        d: 'M 200 0 H 400 V 66 C 400 66 368 58 368 95 C 368 132 400 124 400 124 V 190 H 328 C 328 190 336 220 300 220 C 264 220 272 190 272 190 H 200 V 124 C 200 124 232 132 232 95 C 232 58 200 66 200 66 Z',
+        lx: 50, ly: 24
+      },
+      // Top-Right (400,0 -> 600,190): left tab OUT, bottom socket IN
+      {
+        d: 'M 400 0 H 576 Q 600 0 600 24 V 190 H 528 C 528 190 536 160 500 160 C 464 160 472 190 472 190 H 400 V 124 C 400 124 368 132 368 95 C 368 58 400 66 400 66 Z',
+        lx: 83.5, ly: 24
+      },
+      // Bottom-Left (0,190 -> 200,380): top tab OUT, right socket IN
+      {
+        d: 'M 0 190 H 72 C 72 190 64 160 100 160 C 136 160 128 190 128 190 H 200 V 256 C 200 256 168 248 168 285 C 168 322 200 314 200 314 V 380 H 24 Q 0 380 0 356 Z',
+        lx: 16.5, ly: 76
+      },
+      // Bottom-Mid (200,190 -> 400,380): top socket IN, left tab OUT, right tab OUT
+      {
+        d: 'M 200 190 H 272 C 272 190 264 220 300 220 C 336 220 328 190 328 190 H 400 V 256 C 400 256 432 248 432 285 C 432 322 400 314 400 314 V 380 H 200 V 314 C 200 314 168 322 168 285 C 168 248 200 256 200 256 Z',
+        lx: 50, ly: 76
+      },
+      // Bottom-Right (400,190 -> 600,380): top tab OUT, left socket IN
+      {
+        d: 'M 400 190 H 472 C 472 190 464 160 500 160 C 536 160 528 190 528 190 H 600 V 356 Q 600 380 576 380 H 400 V 314 C 400 314 432 322 432 285 C 432 248 400 256 400 256 Z',
+        lx: 83.5, ly: 76
+      }
+    ];
 
-      grid.querySelectorAll('.puzzle-piece').forEach((el, i) => {
-        el.addEventListener('click', (e) => {
+    function renderJigsaw() {
+      const board = document.getElementById('jigsawBoard');
+      board.innerHTML = JIGSAW_PATHS.map((geom, i) => {
+        const item = state.jigsaw[i] || { word: '碎片', sub: '' };
+        return `
+          <div class="jigsaw-svg-piece" data-pidx="${i}">
+            <svg viewBox="0 0 600 380">
+              <path class="jigsaw-hit" d="${geom.d}"
+                    fill="rgba(255, 255, 255, 0.72)"
+                    stroke="rgba(20, 23, 29, 0.22)"
+                    stroke-width="1.6" />
+            </svg>
+            <div class="jigsaw-label-layer" style="left:${geom.lx}%;top:${geom.ly}%;transform:translate(-50%,-50%) translateZ(16px);">
+              <div class="jigsaw-word" data-jfield="word" data-jidx="${i}" contenteditable="${editMode}">${escapeHtml(item.word)}</div>
+              <div class="jigsaw-sub" data-jfield="sub" data-jidx="${i}" contenteditable="${editMode}">${escapeHtml(item.sub)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      board.querySelectorAll('.jigsaw-svg-piece').forEach((piece, i) => {
+        piece.addEventListener('click', (e) => {
           if (editMode && e.target.closest('[contenteditable="true"]')) return;
           if (puzzleScattered) {
-            // Snap this individual piece back into place elastically!
-            el.style.transition = 'transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1)';
-            el.style.transform = 'translate3d(0,0,0) rotateZ(0deg)';
-            const rect = el.getBoundingClientRect();
-            spawnPaintSplatter(rect.left + rect.width / 2, rect.top + rect.height / 2, 10, false);
+            piece.style.transform = 'translate3d(0,0,0) rotateZ(0deg)';
           } else {
-            // Elastic bounce pop + micro splatter on click
-            el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
-            el.style.transform = 'translate3d(0,-6px,26px) scale(1.04)';
-            setTimeout(() => { el.style.transform = 'translate3d(0,0,0) scale(1)'; }, 260);
+            piece.style.transform = 'translate3d(0,-10px,28px) scale(1.03)';
+            setTimeout(() => { if (!puzzleScattered) piece.style.transform = 'translate3d(0,0,0)'; }, 260);
           }
         });
       });
 
-      grid.querySelectorAll('[data-puzzle-field]').forEach((el) => {
+      board.querySelectorAll('[data-jfield]').forEach((el) => {
         el.addEventListener('input', () => {
-          const idx = parseInt(el.dataset.idx, 10);
-          state.puzzlePieces[idx][el.dataset.puzzleField] = el.textContent;
+          const idx = parseInt(el.dataset.jidx, 10);
+          state.jigsaw[idx][el.dataset.jfield] = el.textContent;
           saveState(true);
         });
       });
     }
 
-    function scatterJigsaw() {
+    document.getElementById('btnScatter').addEventListener('click', () => {
       puzzleScattered = true;
-      const pieces = document.querySelectorAll('#jigsawGrid .puzzle-piece');
-      pieces.forEach((el, i) => {
-        const ox = (i % 3 - 1) * 44 + (Math.random() - 0.5) * 28;
-        const oy = (i < 3 ? -28 : 28) + (Math.random() - 0.5) * 24;
-        const rz = (Math.random() - 0.5) * 18;
-        const tz = 18 + Math.random() * 40;
-        el.style.transition = 'transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1)';
-        el.style.transform = `translate3d(${ox.toFixed(0)}px, ${oy.toFixed(0)}px, ${tz.toFixed(0)}px) rotateZ(${rz.toFixed(1)}deg)`;
+      document.querySelectorAll('.jigsaw-svg-piece').forEach((el, i) => {
+        const ox = (i % 3 - 1) * 58 + (Math.random() - 0.5) * 24;
+        const oy = (i < 3 ? -42 : 42) + (Math.random() - 0.5) * 20;
+        const rz = (Math.random() - 0.5) * 16;
+        el.style.transform = `translate3d(${ox.toFixed(0)}px, ${oy.toFixed(0)}px, 32px) rotateZ(${rz.toFixed(1)}deg)`;
       });
-      spawnPaintSplatter(cw * 0.5, ch * 0.5, 18, false);
-      showToast('拼图已打散，点击单块或「磁吸拼合」复原');
-    }
+    });
 
-    function assembleJigsaw(silent = false) {
+    document.getElementById('btnSnap').addEventListener('click', () => {
       puzzleScattered = false;
-      const pieces = document.querySelectorAll('#jigsawGrid .puzzle-piece');
-      pieces.forEach((el, i) => {
-        el.style.transition = `transform 0.64s cubic-bezier(0.34, 1.56, 0.64, 1) ${i * 35}ms`;
-        el.style.transform = 'translate3d(0, 0, 0) rotateZ(0deg)';
+      document.querySelectorAll('.jigsaw-svg-piece').forEach((el) => {
+        el.style.transform = 'translate3d(0,0,0) rotateZ(0deg)';
       });
-      if (!silent) {
-        spawnPaintSplatter(cw * 0.5, ch * 0.5, 20, false);
-        showToast('拼图已磁吸拼合');
+    });
+
+    /* ============================================================
+       7. OBJECT 3: REAL PAINT PUDDLE ON GLASS EASEL CANVAS
+       ============================================================ */
+    const easelCanvas = document.getElementById('easelPaintCanvas');
+    const eCtx = easelCanvas.getContext('2d');
+    let easelSplashes = [];
+
+    function paintEaselPuddle(clearFirst = false) {
+      if (clearFirst) {
+        eCtx.clearRect(0, 0, easelCanvas.width, easelCanvas.height);
+        easelSplashes = [];
+        return;
       }
+      const col = PIGMENTS[Math.floor(Math.random() * 4)];
+      const stamp = createRealPaintPuddleStamp(col, Math.random() * 999);
+      const x = 110 + Math.random() * (easelCanvas.width - 220);
+      const y = 90 + Math.random() * (easelCanvas.height - 180);
+      const sz = 230 + Math.random() * 110;
+      const rot = Math.random() * 6.28;
+
+      // Animate quick organic splash bloom onto the glass canvas
+      const start = performance.now();
+      const baseSnap = eCtx.getImageData(0, 0, easelCanvas.width, easelCanvas.height);
+      function animSplash(now) {
+        const t = Math.min(1, (now - start) / 260);
+        const ease = 1 - Math.pow(1 - t, 3);
+        eCtx.putImageData(baseSnap, 0, 0);
+        eCtx.save();
+        eCtx.globalAlpha = 0.78 * ease;
+        eCtx.translate(x, y);
+        eCtx.rotate(rot);
+        const curSz = sz * (0.25 + 0.75 * ease);
+        eCtx.drawImage(stamp, -curSz / 2, -curSz / 2, curSz, curSz);
+        eCtx.restore();
+        if (t < 1) requestAnimationFrame(animSplash);
+      }
+      requestAnimationFrame(animSplash);
     }
 
-    function animateJigsawEntrance() {
-      puzzleScattered = false;
-      const pieces = document.querySelectorAll('#jigsawGrid .puzzle-piece');
-      pieces.forEach((el, i) => {
-        const ox = (i % 3 - 1) * 85;
-        const oy = (i < 3 ? -65 : 65);
-        const rz = (i % 2 === 0 ? -12 : 12);
-        el.style.transition = 'none';
-        el.style.transform = `translate3d(${ox}px, ${oy}px, -240px) rotateZ(${rz}deg) scale(0.75)`;
-      });
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => assembleJigsaw(true));
-      });
+    // Seed initial two tasteful real paint puddles on the easel glass
+    function initEaselArt() {
+      eCtx.clearRect(0, 0, easelCanvas.width, easelCanvas.height);
+      const s1 = createRealPaintPuddleStamp('#e23d28', 112);
+      const s2 = createRealPaintPuddleStamp('#1a4fff', 318);
+      eCtx.save();
+      eCtx.globalAlpha = 0.76;
+      eCtx.drawImage(s1, 30, 10, 280, 280);
+      eCtx.globalAlpha = 0.68;
+      eCtx.drawImage(s2, 340, 110, 270, 270);
+      eCtx.restore();
     }
+
+    document.getElementById('btnSplashEasel').addEventListener('click', () => paintEaselPuddle(false));
+    document.getElementById('btnClearEasel').addEventListener('click', () => paintEaselPuddle(true));
 
     /* ============================================================
-       6. NODE 03: PROCEDURAL ORGANIC PAINT SPLATTER SVG (颜料泼洒)
+       8. OBJECT 4: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS
        ============================================================ */
-    function renderSplatterArt() {
-      const svg = document.getElementById('splatterSvg');
-      const cols = PALETTES[state.palette] || PALETTES.gallery;
-      let markup = '';
-
-      // 3 expressive organic blob splashes around the corners of the glass vessel
-      const anchors = [
-        { cx: 110, cy: 95, r: 74, c: cols[0] },
-        { cx: 745, cy: 360, r: 84, c: cols[1] },
-        { cx: 700, cy: 85, r: 46, c: cols[2] }
-      ];
-
-      anchors.forEach((a) => {
-        // Organic irregular blob via quadratic points
-        const pts = 11;
-        const verts = [];
-        for (let i = 0; i < pts; i++) {
-          const ang = (Math.PI * 2 * i) / pts;
-          const rad = a.r * (0.68 + Math.random() * 0.58);
-          verts.push([a.cx + Math.cos(ang) * rad, a.cy + Math.sin(ang) * rad]);
-        }
-        let d = `M ${((verts[0][0] + verts[pts - 1][0]) / 2).toFixed(1)} ${((verts[0][1] + verts[pts - 1][1]) / 2).toFixed(1)}`;
-        for (let i = 0; i < pts; i++) {
-          const cur = verts[i];
-          const nxt = verts[(i + 1) % pts];
-          const mx = (cur[0] + nxt[0]) / 2;
-          const my = (cur[1] + nxt[1]) / 2;
-          d += ` Q ${cur[0].toFixed(1)} ${cur[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-        }
-        d += ' Z';
-        markup += `<path d="${d}" fill="${a.c}" fill-opacity="0.86" />`;
-
-        // Satellite paint droplets radiating outward
-        for (let k = 0; k < 10; k++) {
-          const ang = Math.random() * Math.PI * 2;
-          const dist = a.r * (0.95 + Math.random() * 1.15);
-          const dx = a.cx + Math.cos(ang) * dist;
-          const dy = a.cy + Math.sin(ang) * dist;
-          const dr = 3 + Math.random() * 11;
-          markup += `<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="${(dr * 1.25).toFixed(1)}" ry="${(dr * 0.85).toFixed(1)}" transform="rotate(${(ang * 57.3).toFixed(0)} ${dx.toFixed(1)} ${dy.toFixed(1)})" fill="${a.c}" fill-opacity="${(0.65 + Math.random() * 0.3).toFixed(2)}" />`;
-        }
-      });
-
-      svg.innerHTML = markup;
-    }
-
-    /* ============================================================
-       7. NODE 04: MULTI-MODE ARTICLE EXPLORER
-       ============================================================ */
-    function stepDeck(delta) {
-      if (!state.posts.length) return;
-      deckIndex = (deckIndex + delta + state.posts.length) % state.posts.length;
-      renderArticleExplorer(delta);
-    }
-
-    function renderArticleExplorer(slideDir = 0) {
-      const host = document.getElementById('articleExplorerBody');
+    function renderRecords() {
+      const mount = document.getElementById('recordsMount');
       const posts = state.posts;
-      document.getElementById('articleCountLabel').textContent = `共 ${posts.length} 篇`;
-
       if (!posts.length) {
-        host.innerHTML = `
-          <div class="glass-vessel"><div class="glass-pane"><div class="glass-content" style="padding:40px;text-align:center;">
-            <p style="margin:0 0 12px;color:var(--ink-muted);">还没有文章，点击下方写下第一篇笔记。</p>
-            <button class="btn btn-dark" id="emptyWriteBtn">+ 撰写第一篇</button>
-          </div></div></div>`;
-        document.getElementById('emptyWriteBtn')?.addEventListener('click', () => openEditor(null));
+        mount.innerHTML = `<div style="text-align:center;color:var(--ink-faint);padding:40px;">暂无文章，点击上方「+ 新建文章」。</div>`;
         return;
       }
 
-      if (deckIndex >= posts.length) deckIndex = 0;
-
-      if (browseMode === 'deck') {
-        const post = posts[deckIndex];
-        const readMin = Math.max(1, Math.ceil((post.content || '').replace(/\s+/g, '').length / 320));
-        host.innerHTML = `
-          <div class="deck-arena">
-            <article class="glass-vessel deck-card" id="activeDeckCard" data-elastic="1">
-              <span class="accent-mark" style="top:-10px;right:24px;width:14px;height:14px;border-radius:50%;background:${post.accent || '#eb432a'};box-shadow:0 0 0 4px rgba(255,255,255,0.9);"></span>
-              <div class="glass-pane">
-                <div class="glass-sheen"></div>
-                <div class="glass-content deck-card-inner">
-                  <div class="deck-meta">
-                    <span class="cat-pill">
-                      <span class="accent-ribbon-dot" style="background:${post.accent || '#eb432a'};"></span>
-                      ${escapeHtml(post.category || '随笔')}
-                    </span>
-                    <span>${String(deckIndex + 1).padStart(2, '0')} / ${String(posts.length).padStart(2, '0')} · ${escapeHtml(post.date)} · ${readMin} min</span>
-                  </div>
-
-                  <h2 class="deck-title">${escapeHtml(post.title)}</h2>
-                  <p class="deck-excerpt">${escapeHtml(post.excerpt || '')}</p>
-
-                  <div class="deck-footer">
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                      <button class="btn btn-dark btn-sm" data-read="${post.id}">展开阅读 →</button>
-                      <button class="btn btn-sm edit-only" data-edit="${post.id}">编辑</button>
-                      <button class="btn btn-sm btn-danger edit-only" data-del="${post.id}">删除</button>
-                    </div>
-                    <div class="deck-controls">
-                      <button class="btn btn-sm" id="deckPrevBtn">← 上一篇</button>
-                      <button class="btn btn-sm" id="deckNextBtn">下一篇 →</button>
+      if (recordViewMode === 'vinyl') {
+        mount.innerHTML = `
+          <div class="vinyl-shelf">
+            ${posts.map((post) => `
+              <article class="vinyl-item" data-read="${post.id}" style="--disc-color:${post.color || '#e23d28'};">
+                <div class="vinyl-disc" aria-hidden="true"></div>
+                <div class="vinyl-sleeve">
+                  <div class="sleeve-paint-blot" aria-hidden="true"></div>
+                  <h2 class="sleeve-title">${escapeHtml(post.title)}</h2>
+                  <div class="sleeve-foot">
+                    <span>${escapeHtml(post.date)}</span>
+                    <div style="display:flex;gap:6px;">
+                      <button class="pill-btn sm edit-only" data-edit="${post.id}" style="padding:2px 8px;">改</button>
+                      <button class="pill-btn sm danger edit-only" data-del="${post.id}" style="padding:2px 8px;">删</button>
                     </div>
                   </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            `).join('')}
           </div>
+          <div class="shelf-plank" aria-hidden="true"></div>
         `;
-
-        const cardEl = document.getElementById('activeDeckCard');
-        if (slideDir !== 0 && cardEl) {
-          cardEl.style.transition = 'none';
-          cardEl.style.transform = `translate3d(${slideDir * 90}px, 0, -200px) rotateY(${-slideDir * 14}deg) scale(0.88)`;
-          cardEl.style.opacity = '0.2';
-          requestAnimationFrame(() => {
-            cardEl.style.transition = 'transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease';
-            cardEl.style.transform = 'translate3d(0,0,0) rotateY(0deg) scale(1)';
-            cardEl.style.opacity = '1';
-            setTimeout(() => { cardEl.style.transition = ''; }, 540);
-          });
-        }
-
-        document.getElementById('deckPrevBtn').addEventListener('click', (e) => { e.stopPropagation(); stepDeck(-1); });
-        document.getElementById('deckNextBtn').addEventListener('click', (e) => { e.stopPropagation(); stepDeck(1); });
-        cardEl.addEventListener('click', (e) => {
-          if (e.target.closest('button')) return;
-          openReader(post.id);
-        });
-        bindElasticVessels();
-      } else if (browseMode === 'mosaic') {
-        host.innerHTML = `
-          <div class="mosaic-grid">
+      } else {
+        const tilts = [-3.2, 2.4, -1.8, 3.0, -2.5];
+        mount.innerHTML = `
+          <div class="polaroid-table">
             ${posts.map((post, idx) => `
-              <article class="mosaic-tile" data-read="${post.id}">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">
-                  <span style="display:inline-flex;align-items:center;gap:6px;">
-                    <span class="accent-ribbon-dot" style="background:${post.accent || '#1a56ff'};"></span>
-                    ${escapeHtml(post.category || '随笔')}
-                  </span>
-                  <span>#${String(idx + 1).padStart(2, '0')}</span>
+              <article class="polaroid-card" data-read="${post.id}" style="--tilt:${tilts[idx % tilts.length]}deg;">
+                <div class="polaroid-window">
+                  <svg viewBox="0 0 180 140" width="100%" height="100%" aria-hidden="true">
+                    <path d="M 30 110 Q 90 15 150 110" fill="none" stroke="rgba(20,23,29,0.22)" stroke-width="1.3" />
+                    <circle cx="${65 + (idx * 27) % 55}" cy="${55 + (idx * 19) % 35}" r="28" fill="${post.color || '#e23d28'}" fill-opacity="0.72" />
+                    <circle cx="${110 - (idx * 13) % 30}" cy="${82 - (idx * 11) % 25}" r="10" fill="${post.color || '#e23d28'}" fill-opacity="0.45" />
+                  </svg>
                 </div>
-                <div style="font-size:16.5px;font-weight:700;margin-bottom:6px;line-height:1.35;">${escapeHtml(post.title)}</div>
-                <div style="font-size:13px;color:var(--ink-body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(post.excerpt || '')}</div>
-                <div class="edit-only" style="margin-top:10px;gap:6px;">
-                  <button class="btn btn-sm" data-edit="${post.id}">编辑</button>
-                  <button class="btn btn-sm btn-danger" data-del="${post.id}">删除</button>
+                <div class="polaroid-caption">${escapeHtml(post.title)}</div>
+                <div class="polaroid-date">${escapeHtml(post.date)}</div>
+                <div style="display:flex;justify-content:center;gap:6px;margin-top:8px;">
+                  <button class="pill-btn sm edit-only" data-edit="${post.id}" style="padding:2px 8px;">编辑</button>
+                  <button class="pill-btn sm danger edit-only" data-del="${post.id}" style="padding:2px 8px;">删除</button>
                 </div>
               </article>
             `).join('')}
           </div>
         `;
-      } else {
-        host.innerHTML = `
-          <div class="glass-vessel"><div class="glass-pane"><div class="glass-content timeline-vessel">
-            ${posts.map((post) => `
-              <div class="timeline-row" data-read="${post.id}">
-                <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);">${escapeHtml(post.date)}</span>
-                <span class="accent-ribbon-dot" style="background:${post.accent || '#eb432a'};width:10px;height:10px;"></span>
-                <span style="font-weight:700;font-size:15px;">${escapeHtml(post.title)}</span>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn btn-sm edit-only" data-edit="${post.id}">编辑</button>
-                  <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(post.category)} →</span>
-                </div>
-              </div>
-            `).join('')}
-          </div></div></div>
-        `;
       }
 
-      // Wire action buttons inside explorer
-      host.querySelectorAll('[data-read]').forEach((el) => {
+      mount.querySelectorAll('[data-read]').forEach((el) => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('[data-edit], [data-del]')) return;
+          if (e.target.closest('[data-edit],[data-del]')) return;
           openReader(el.dataset.read);
         });
       });
-      host.querySelectorAll('[data-edit]').forEach((el) => {
-        el.addEventListener('click', (e) => { e.stopPropagation(); openEditor(el.dataset.edit); });
+      mount.querySelectorAll('[data-edit]').forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); openEditor(b.dataset.edit); });
       });
-      host.querySelectorAll('[data-del]').forEach((el) => {
-        el.addEventListener('click', (e) => {
+      mount.querySelectorAll('[data-del]').forEach((b) => {
+        b.addEventListener('click', (e) => {
           e.stopPropagation();
-          const post = state.posts.find((p) => p.id === el.dataset.del);
-          if (!post || !confirm(`确定删除《${post.title}》吗？`)) return;
+          const post = state.posts.find((p) => p.id === b.dataset.del);
+          if (!post || !confirm(`确定删除《${post.title}》？`)) return;
           state.posts = state.posts.filter((p) => p.id !== post.id);
           saveState();
-          renderArticleExplorer(0);
+          renderRecords();
         });
       });
     }
 
+    document.getElementById('modeVinylBtn').addEventListener('click', () => {
+      recordViewMode = 'vinyl';
+      document.getElementById('modeVinylBtn').classList.add('solid');
+      document.getElementById('modePolaroidBtn').classList.remove('solid');
+      renderRecords();
+    });
+    document.getElementById('modePolaroidBtn').addEventListener('click', () => {
+      recordViewMode = 'polaroid';
+      document.getElementById('modePolaroidBtn').classList.add('solid');
+      document.getElementById('modeVinylBtn').classList.remove('solid');
+      renderRecords();
+    });
+
     /* ============================================================
-       8. NODE 05: INSPIRATION FRAGMENT NOTES (灵感点缀墙)
+       9. OBJECT 5: GLASS CLIPBOARD MEMOS
        ============================================================ */
-    function renderNotes() {
-      const row = document.getElementById('stickyNotesRow');
-      row.innerHTML = state.notes.map((n) => `
-        <span class="sticky-chip">
-          <span class="accent-ribbon-dot" style="background:${n.color};"></span>
-          <span>${escapeHtml(n.text)}</span>
-          <button class="sticky-del" data-del-note="${n.id}" title="删除">✕</button>
-        </span>
+    function renderMemos() {
+      const list = document.getElementById('memoList');
+      list.innerHTML = state.memos.map((m) => `
+        <div class="memo-slip" style="--slip-color:${m.color};">
+          <span>${escapeHtml(m.text)}</span>
+          <button class="memo-del" data-del-memo="${m.id}" title="删除">✕</button>
+        </div>
       `).join('');
-
-      row.querySelectorAll('[data-del-note]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.notes = state.notes.filter((n) => n.id !== btn.dataset.delNote);
+      list.querySelectorAll('[data-del-memo]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.memos = state.memos.filter((m) => m.id !== b.dataset.delMemo);
           saveState();
-          renderNotes();
+          renderMemos();
         });
       });
     }
 
+    document.getElementById('memoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('memoInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.memos.unshift({ id: 'm-' + Date.now(), text, color: PIGMENTS[state.memos.length % PIGMENTS.length] });
+      inp.value = '';
+      saveState();
+      renderMemos();
+    });
+
     /* ============================================================
-       9. MARKDOWN READER & LIVE SPLIT EDITOR MODAL
+       10. MARKDOWN READER & LIVE EDITOR MODAL
        ============================================================ */
     const modalBackdrop = document.getElementById('modalBackdrop');
     const modalHead = document.getElementById('modalHead');
@@ -2339,38 +2027,33 @@ val += vel * dt;
     }
 
     function renderMarkdown(md) {
-      if (!md) return '<p style="color:var(--ink-muted)">暂无正文。</p>';
+      if (!md) return '<p style="color:var(--ink-faint)">暂无正文。</p>';
       let txt = escapeHtml(md);
       const blocks = [];
       txt = txt.replace(/```(\w*)\n([\s\S]*?)```/g, (_, _l, c) => {
         blocks.push(`<pre><code>${c.trimEnd()}</code></pre>`);
-        return `@@BLK_${blocks.length - 1}@@`;
+        return `@@B_${blocks.length - 1}@@`;
       });
       const fmt = (s) => s
         .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
         .replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      let html = '', inUl = false, inOl = false;
-      const close = () => {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (inOl) { html += '</ol>'; inOl = false; }
-      };
+      let html = '', ul = false;
+      const endUl = () => { if (ul) { html += '</ul>'; ul = false; } };
       for (const raw of txt.split('\n')) {
-        const line = raw.trim();
-        if (!line) { close(); continue; }
-        if (/^@@BLK_\d+@@$/.test(line)) { close(); html += line; continue; }
-        const hm = line.match(/^(#{1,3})\s+(.*)$/);
-        if (hm) { close(); html += `<h${hm[1].length}>${fmt(hm[2])}</h${hm[1].length}>`; continue; }
-        if (line.startsWith('&gt; ')) { close(); html += `<blockquote>${fmt(line.slice(5))}</blockquote>`; continue; }
-        const ul = line.match(/^[-*]\s+(.*)$/);
-        if (ul) { if (inOl) { html += '</ol>'; inOl = false; } if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${fmt(ul[1])}</li>`; continue; }
-        const ol = line.match(/^\d+\.\s+(.*)$/);
-        if (ol) { if (inUl) { html += '</ul>'; inUl = false; } if (!inOl) { html += '<ol>'; inOl = true; } html += `<li>${fmt(ol[1])}</li>`; continue; }
-        close();
-        html += `<p>${fmt(line)}</p>`;
+        const l = raw.trim();
+        if (!l) { endUl(); continue; }
+        if (/^@@B_\d+@@$/.test(l)) { endUl(); html += l; continue; }
+        const h = l.match(/^(#{1,3})\s+(.*)$/);
+        if (h) { endUl(); html += `<h${h[1].length}>${fmt(h[2])}</h${h[1].length}>`; continue; }
+        if (l.startsWith('&gt; ')) { endUl(); html += `<blockquote>${fmt(l.slice(5))}</blockquote>`; continue; }
+        const li = l.match(/^[-*]\s+(.*)$/);
+        if (li) { if (!ul) { html += '<ul>'; ul = true; } html += `<li>${fmt(li[1])}</li>`; continue; }
+        endUl();
+        html += `<p>${fmt(l)}</p>`;
       }
-      close();
-      blocks.forEach((b, i) => { html = html.replace(`@@BLK_${i}@@`, b); });
+      endUl();
+      blocks.forEach((b, i) => { html = html.replace(`@@B_${i}@@`, b); });
       return html;
     }
 
@@ -2379,45 +2062,38 @@ val += vel * dt;
       modalBackdrop.classList.add('open');
       modalBackdrop.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => modalBackdrop.classList.add('visible'));
-      spawnPaintSplatter(cw * 0.5, ch * 0.5, 16, true);
     }
-
     function closeModal() {
       modalOpen = false;
       modalBackdrop.classList.remove('visible');
       modalBackdrop.setAttribute('aria-hidden', 'true');
-      setTimeout(() => { if (!modalOpen) modalBackdrop.classList.remove('open'); }, 300);
+      setTimeout(() => { if (!modalOpen) modalBackdrop.classList.remove('open'); }, 260);
     }
-
     modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOpen) closeModal(); });
 
     function openReader(id) {
       const post = state.posts.find((p) => p.id === id);
       if (!post) return;
       modalHead.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="cat-pill"><span class="accent-ribbon-dot" style="background:${post.accent || '#eb432a'};"></span>${escapeHtml(post.category)}</span>
-          <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);">${escapeHtml(post.date)}</span>
-        </div>
+        <span style="font-size:13px;color:var(--ink-faint);">${escapeHtml(post.date)}</span>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-sm btn-dark" id="mEditBtn">编辑此文</button>
-          <button class="btn btn-sm" id="mExportMd">导出 .md</button>
-          <button class="btn btn-sm" id="mClose">✕</button>
+          <button class="pill-btn sm solid" id="mEdit">编辑</button>
+          <button class="pill-btn sm" id="mExport">导出 .md</button>
+          <button class="pill-btn sm" id="mClose">关闭</button>
         </div>
       `;
       modalBody.innerHTML = `
-        <h1 style="margin:0 0 14px;font-size:clamp(22px,3vw,32px);line-height:1.25;">${escapeHtml(post.title)}</h1>
-        ${post.excerpt ? `<p style="padding:12px 16px;border-radius:12px;background:rgba(17,20,25,0.04);color:var(--ink-muted);margin:0 0 18px;">${escapeHtml(post.excerpt)}</p>` : ''}
-        <div class="article-prose">${renderMarkdown(post.content)}</div>
+        <h1 style="margin:0 0 18px;font-family:var(--font-serif);font-size:clamp(24px,3.2vw,34px);line-height:1.25;">${escapeHtml(post.title)}</h1>
+        <div class="prose">${renderMarkdown(post.content)}</div>
       `;
       document.getElementById('mClose').addEventListener('click', closeModal);
-      document.getElementById('mEditBtn').addEventListener('click', () => openEditor(id, true));
-      document.getElementById('mExportMd').addEventListener('click', () => {
+      document.getElementById('mEdit').addEventListener('click', () => openEditor(id, true));
+      document.getElementById('mExport').addEventListener('click', () => {
         const blob = new Blob([`# ${post.title}\n\n${post.content}\n`], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `${post.title}.md`; a.click();
-        URL.revokeObjectURL(url);
-        showToast('已导出 Markdown');
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = u; a.download = `${post.title}.md`; a.click();
+        URL.revokeObjectURL(u);
       });
       openModal();
     }
@@ -2425,98 +2101,85 @@ val += vel * dt;
     function openEditor(id = null, alreadyOpen = false) {
       const existing = id ? state.posts.find((p) => p.id === id) : null;
       const draft = existing ? structuredClone(existing) : {
-        id: 'post-' + Date.now(),
+        id: 'p-' + Date.now(),
         title: '',
-        excerpt: '',
-        category: '灵感笔记',
         date: new Date().toISOString().slice(0, 10),
-        accent: '#eb432a',
-        content: '## 新的想法\n\n在这里用 **Markdown** 写下你的内容...\n'
+        color: PIGMENTS[state.posts.length % PIGMENTS.length],
+        content: '## 新笔记\n\n在这里自由书写...\n'
       };
-      let chosenAccent = draft.accent || '#eb432a';
+      let chosenColor = draft.color;
 
       modalHead.innerHTML = `
-        <strong style="font-size:15px;">${existing ? '编辑文章' : '新建空间文章'}</strong>
+        <strong>${existing ? '编辑文章' : '新建文章'}</strong>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-sm btn-dark" id="edSave">保存并发布</button>
-          <button class="btn btn-sm" id="mClose">✕</button>
+          <button class="pill-btn sm solid" id="edSave">保存发布</button>
+          <button class="pill-btn sm" id="mClose">取消</button>
         </div>
       `;
       modalBody.innerHTML = `
         <div class="editor-grid">
           <div class="field full">
-            <label for="edTitle">文章标题</label>
-            <input class="glass-input" id="edTitle" value="${escapeHtml(draft.title)}" placeholder="输入标题..." />
+            <label for="edTitle">标题</label>
+            <input class="clean-input" id="edTitle" value="${escapeHtml(draft.title)}" placeholder="输入文章标题..." />
           </div>
           <div class="field">
-            <label for="edCat">分类</label>
-            <input class="glass-input" id="edCat" value="${escapeHtml(draft.category)}" />
+            <label for="edDate">日期</label>
+            <input class="clean-input" id="edDate" type="date" value="${escapeHtml(draft.date)}" />
           </div>
           <div class="field">
-            <label>点缀色</label>
-            <div class="swatch-group" id="edAccentGroup" style="padding-top:4px;">
-              ${['#eb432a', '#1a56ff', '#f0b100', '#00a376', '#111419'].map((c) => `
-                <button type="button" class="paint-dot-btn ${chosenAccent === c ? 'active' : ''}" data-c="${c}" style="background:${c};"></button>
-              `).join('')}
+            <label>黑胶 / 颜料色</label>
+            <div class="paint-swatches" id="edSwatches" style="padding-top:6px;">
+              ${PIGMENTS.map((c) => `<button type="button" class="swatch ${c === chosenColor ? 'active' : ''}" data-c="${c}" style="background:${c};"></button>`).join('')}
             </div>
-          </div>
-          <div class="field full">
-            <label for="edExcerpt">摘要</label>
-            <input class="glass-input" id="edExcerpt" value="${escapeHtml(draft.excerpt)}" placeholder="一句话概述..." />
           </div>
         </div>
         <div class="editor-split">
-          <textarea class="glass-textarea" id="edContent" style="min-height:260px;font-family:var(--font-mono);font-size:13px;">${escapeHtml(draft.content)}</textarea>
-          <div class="editor-preview article-prose" id="edPreview"></div>
+          <textarea class="clean-textarea" id="edContent" style="min-height:250px;font-family:var(--font-mono);font-size:13px;">${escapeHtml(draft.content)}</textarea>
+          <div class="editor-preview prose" id="edPreview"></div>
         </div>
       `;
 
       const edContent = document.getElementById('edContent');
       const edPreview = document.getElementById('edPreview');
-      const syncPrev = () => { edPreview.innerHTML = renderMarkdown(edContent.value); };
-      syncPrev();
-      edContent.addEventListener('input', syncPrev);
+      const sync = () => { edPreview.innerHTML = renderMarkdown(edContent.value); };
+      sync();
+      edContent.addEventListener('input', sync);
 
-      document.getElementById('edAccentGroup').querySelectorAll('button').forEach((b) => {
+      document.getElementById('edSwatches').querySelectorAll('button').forEach((b) => {
         b.addEventListener('click', () => {
-          chosenAccent = b.dataset.c;
-          document.querySelectorAll('#edAccentGroup button').forEach((x) => x.classList.toggle('active', x === b));
+          chosenColor = b.dataset.c;
+          document.querySelectorAll('#edSwatches button').forEach((x) => x.classList.toggle('active', x === b));
         });
       });
 
       document.getElementById('mClose').addEventListener('click', closeModal);
       document.getElementById('edSave').addEventListener('click', () => {
         const title = document.getElementById('edTitle').value.trim();
-        if (!title) { showToast('请先填写标题'); return; }
-        const content = edContent.value;
+        if (!title) { showToast('请先输入标题'); return; }
         const rec = {
           id: draft.id,
           title,
-          category: document.getElementById('edCat').value.trim() || '随笔',
-          date: draft.date,
-          accent: chosenAccent,
-          excerpt: document.getElementById('edExcerpt').value.trim() || content.replace(/[#>*`\-\n]+/g, ' ').trim().slice(0, 88),
-          content
+          date: document.getElementById('edDate').value || draft.date,
+          color: chosenColor,
+          content: edContent.value
         };
         if (existing) {
-          const idx = state.posts.findIndex((p) => p.id === existing.id);
-          if (idx !== -1) state.posts[idx] = rec;
+          const i = state.posts.findIndex((p) => p.id === existing.id);
+          if (i !== -1) state.posts[i] = rec;
         } else {
           state.posts.unshift(rec);
-          deckIndex = 0;
         }
-        saveState(true);
+        saveState();
         closeModal();
-        renderArticleExplorer(0);
-        if (currentNode !== 3) goToNode(3, 1);
-        showToast(existing ? '文章已更新' : '新文章已发布到文章空间');
+        renderRecords();
+        document.getElementById('stop-4').scrollIntoView({ behavior: 'smooth' });
       });
 
       if (!alreadyOpen) openModal();
     }
 
     /* ============================================================
-       10. PROFILE, EDIT MODE, RAIL & MAIN LOOP
+       11. PROFILE, EDIT MODE, BACKUP & MAIN 60FPS LOOP
        ============================================================ */
     function renderProfile() {
       const p = state.profile;
@@ -2524,7 +2187,7 @@ val += vel * dt;
         const k = el.dataset.editable;
         if (p[k] !== undefined && document.activeElement !== el) el.textContent = p[k];
       });
-      const av = document.getElementById('heroAvatar');
+      const av = document.getElementById('authorAvatar');
       if (p.avatarImage) av.innerHTML = `<img src="${p.avatarImage}" alt="头像" />`;
       else av.textContent = p.avatarText || (p.authorName || '林').slice(0, 1);
     }
@@ -2533,42 +2196,22 @@ val += vel * dt;
       editMode = on;
       document.body.classList.toggle('edit-mode', on);
       const btn = document.getElementById('btnEditMode');
-      btn.classList.toggle('btn-active', on);
-      btn.textContent = on ? '完成编辑 ✓' : '编辑模式';
-      document.querySelectorAll('[data-editable], [data-puzzle-field]').forEach((el) => {
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? '完成编辑' : '编辑';
+      document.querySelectorAll('[data-editable], [data-jfield]').forEach((el) => {
         el.setAttribute('contenteditable', on ? 'true' : 'false');
       });
-      showToast(on ? '编辑模式已开启：虚线框文字、拼图切片与头像均可直接修改' : '修改已全部保存到本地');
+      showToast(on ? '编辑模式：可直接改写文字、拼图、头像或文章' : '修改已保存');
       if (!on) saveState(true);
-    }
-
-    function buildRail() {
-      const rail = document.getElementById('depthRail');
-      rail.innerHTML = nodes.map((n, i) => `
-        <button class="rail-item ${i === 0 ? 'active' : ''}" data-jump="${i}" title="${n.dataset.name}">
-          <span class="rail-label">${String(i + 1).padStart(2, '0')} · ${n.dataset.name}</span>
-          <span class="rail-dot"></span>
-        </button>
-      `).join('');
-      rail.querySelectorAll('.rail-item').forEach((b) => {
-        b.addEventListener('click', () => goToNode(parseInt(b.dataset.jump, 10)));
-      });
     }
 
     function showToast(msg) {
       const host = document.getElementById('toastHost');
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = msg;
-      host.appendChild(el);
-      setTimeout(() => {
-        el.style.transition = 'opacity 0.25s ease';
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 260);
-      }, 2100);
+      host.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { host.innerHTML = ''; }, 2100);
     }
 
-    // Wire events
     document.querySelectorAll('[data-editable]').forEach((el) => {
       el.addEventListener('input', () => {
         state.profile[el.dataset.editable] = el.textContent;
@@ -2578,62 +2221,10 @@ val += vel * dt;
 
     document.getElementById('btnEditMode').addEventListener('click', () => setEditMode(!editMode));
     document.getElementById('btnNewPost').addEventListener('click', () => openEditor(null));
-    document.getElementById('heroWriteBtn').addEventListener('click', () => openEditor(null));
-    document.getElementById('explorerNewBtn').addEventListener('click', () => openEditor(null));
-    document.getElementById('heroEnterBtn').addEventListener('click', () => goToNode(1, 1));
-    document.getElementById('btnGoArticles').addEventListener('click', () => goToNode(3, 1));
-    document.getElementById('btnBackToTop').addEventListener('click', () => goToNode(0, -1));
-    document.getElementById('btnNextNode').addEventListener('click', () => {
-      if (currentNode === TOTAL_NODES - 1) goToNode(0, -1);
-      else goToNode(currentNode + 1, 1);
-    });
-    document.getElementById('btnSplashTrigger').addEventListener('click', () => {
-      spawnPaintSplatter(cw * (0.3 + Math.random() * 0.4), ch * (0.3 + Math.random() * 0.4), 24, false);
-    });
+    document.getElementById('btnAddRecord').addEventListener('click', () => openEditor(null));
 
-    document.getElementById('btnScatterPuzzle').addEventListener('click', scatterJigsaw);
-    document.getElementById('btnAssemblePuzzle').addEventListener('click', () => assembleJigsaw(false));
-
-    document.getElementById('btnResplash').addEventListener('click', () => {
-      renderSplatterArt();
-      spawnPaintSplatter(cw * 0.5, ch * 0.48, 26, false);
-    });
-
-    document.getElementById('paintSwatches').querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.palette = btn.dataset.palette;
-        document.querySelectorAll('#paintSwatches button').forEach((b) => b.classList.toggle('active', b === btn));
-        renderSplatterArt();
-        spawnPaintSplatter(cw * 0.5, ch * 0.48, 22, false);
-        saveState(true);
-      });
-    });
-
-    document.getElementById('browseModeSwitcher').querySelectorAll('.mode-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        browseMode = tab.dataset.mode;
-        document.querySelectorAll('#browseModeSwitcher .mode-tab').forEach((t) => t.classList.toggle('active', t === tab));
-        renderArticleExplorer(0);
-        spawnPaintSplatter(cw * 0.5, ch * 0.48, 12, false);
-      });
-    });
-
-    document.getElementById('stickyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('stickyInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      const cols = PALETTES[state.palette] || PALETTES.gallery;
-      state.notes.unshift({ id: 'n-' + Date.now(), text, color: cols[state.notes.length % cols.length] });
-      inp.value = '';
-      saveState(true);
-      renderNotes();
-      spawnPaintSplatter(cw * 0.5, ch * 0.52, 16, false);
-      showToast('已点缀到空间碎片墙');
-    });
-
-    document.getElementById('heroAvatar').addEventListener('click', () => {
-      if (!editMode) { showToast('开启「编辑模式」后点击头像即可更换图片'); return; }
+    document.getElementById('authorAvatar').addEventListener('click', () => {
+      if (!editMode) { showToast('点击右上角「编辑」后再点击头像可更换图片'); return; }
       document.getElementById('avatarInput').click();
     });
     document.getElementById('avatarInput').addEventListener('change', (e) => {
@@ -2647,10 +2238,10 @@ val += vel * dt;
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `aether-white-blog-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-      URL.revokeObjectURL(url);
-      showToast('整站备份已导出');
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = u; a.download = `gallery-blog-backup.json`; a.click();
+      URL.revokeObjectURL(u);
+      showToast('已导出 JSON 备份');
     });
     document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('jsonImportInput').click());
     document.getElementById('jsonImportInput').addEventListener('change', (e) => {
@@ -2662,86 +2253,47 @@ val += vel * dt;
           const imp = JSON.parse(String(r.result));
           if (!imp.profile || !Array.isArray(imp.posts)) throw new Error();
           state = {
-            palette: imp.palette || 'gallery',
             profile: { ...DEFAULT_STATE.profile, ...imp.profile },
-            puzzlePieces: imp.puzzlePieces || state.puzzlePieces,
-            notes: imp.notes || state.notes,
+            jigsaw: imp.jigsaw || state.jigsaw,
+            memos: imp.memos || state.memos,
             posts: imp.posts
           };
-          saveState(true);
+          saveState();
           renderAll();
-          showToast('备份已成功导入');
-        } catch { showToast('JSON 格式有误'); }
+        } catch { showToast('备份文件格式不正确'); }
       };
       r.readAsText(f);
       e.target.value = '';
     });
-    document.getElementById('btnResetAll').addEventListener('click', () => {
-      if (!confirm('确定恢复默认示例内容吗？')) return;
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      if (!confirm('恢复默认示例内容？')) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
       renderAll();
+      initEaselArt();
       showToast('已恢复默认示例');
     });
-
-    window.addEventListener('pointermove', (e) => {
-      cam.tx = (e.clientX / cw - 0.5) * 2;
-      cam.ty = (e.clientY / ch - 0.5) * 2;
-    }, { passive: true });
-
-    // Lean 60/120FPS Loop + FPS Telemetry
-    let lastTs = performance.now();
-    let fpsFrames = 0, fpsLast = lastTs, currentFps = 60;
-
-    function loop(now) {
-      const dt = Math.min(0.033, (now - lastTs) / 1000);
-      lastTs = now;
-
-      renderWhiteSpace(dt);
-      activeVessels.forEach((v) => v.step(dt));
-
-      fpsFrames++;
-      if (now - fpsLast >= 500) {
-        currentFps = Math.round((fpsFrames * 1000) / (now - fpsLast));
-        fpsFrames = 0;
-        fpsLast = now;
-        if (hudCoords) {
-          hudCoords.textContent = `WHITE SPACE · Z: ${String(Math.round(Math.abs(cam.z))).padStart(4, '0')} · ${currentFps}FPS`;
-        }
-      }
-
-      requestAnimationFrame(loop);
-    }
 
     function renderAll() {
       renderProfile();
       renderJigsaw();
-      renderSplatterArt();
-      renderArticleExplorer(0);
-      renderNotes();
-      bindElasticVessels();
-      document.querySelectorAll('#paintSwatches button').forEach((b) => {
-        b.classList.toggle('active', b.dataset.palette === state.palette);
-      });
+      renderRecords();
+      renderMemos();
     }
 
-    // Boot: initial 3D spatial entrance from vanishing point!
-    buildRail();
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+      drawGallerySpace(dt);
+      updateScroll3D();
+      elasticObjects.forEach((o) => o.step(dt));
+      requestAnimationFrame(tick);
+    }
+
     renderAll();
-    setNodeImmediate(0);
-    // Subtle 3D emergence on initial load
-    const firstNode = nodes[0];
-    firstNode.style.transition = 'none';
-    firstNode.style.transform = 'translate3d(0,0,-720px) rotateX(14deg) scale(0.62)';
-    firstNode.style.opacity = '0';
-    requestAnimationFrame(() => {
-      spawnPaintSplatter(cw * 0.5, ch * 0.48, 22, true);
-      firstNode.style.transition = 'transform 0.72s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.45s ease';
-      firstNode.style.transform = 'translate3d(0,0,0) rotateX(0deg) scale(1)';
-      firstNode.style.opacity = '1';
-      setTimeout(() => { firstNode.style.transition = ''; }, 750);
-    });
-    requestAnimationFrame(loop);
+    initEaselArt();
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
