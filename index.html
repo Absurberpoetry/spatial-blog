@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>白境美术馆 · 个人空间博客</title>
-  <meta name="description" content="人的正面平视视角下的纯白美术馆拱廊博客：真实落地器物与悬浮器物共存，向下滑动时落地器物侧移让道，悬浮器物真实落到空间地面。" />
+  <meta name="description" content="人的正面平视视角纯白美术馆拱廊博客：落地器物稳立地面，悬浮器物下滑时以真实3D透视梯形平躺落到地面。" />
   <style>
     :root {
       --bg-gallery: #fcfcfd;
@@ -21,14 +21,14 @@
 
       --glass-bg: linear-gradient(
         138deg,
-        rgba(255, 255, 255, 0.80) 0%,
-        rgba(246, 249, 253, 0.56) 52%,
-        rgba(255, 255, 255, 0.74) 100%
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(246, 249, 253, 0.72) 52%,
+        rgba(255, 255, 255, 0.84) 100%
       );
-      --glass-rim: rgba(255, 255, 255, 0.96);
+      --glass-rim: rgba(255, 255, 255, 0.98);
       --glass-stroke: rgba(20, 23, 29, 0.16);
       --glass-shadow:
-        0 24px 48px -18px rgba(15, 23, 42, 0.15),
+        0 22px 46px -18px rgba(15, 23, 42, 0.16),
         0 6px 16px -6px rgba(15, 23, 42, 0.08);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
@@ -37,7 +37,6 @@
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    /* BULLETPROOF NATIVE SCROLLING: Never put overflow-x: hidden on body! */
     html {
       margin: 0;
       padding: 0;
@@ -61,15 +60,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Native Vertical Scroll Track — 600vh real scrollable height on root document */
+    /* Native Vertical Scroll Track */
     .scroll-track {
       position: relative;
       width: 100%;
-      height: 600vh;
+      height: 620vh;
       z-index: 1;
     }
 
-    /* Fullscreen White Eye-Level Architectural Arched Gallery Canvas */
+    /* White Eye-Level Architectural Arched Gallery Canvas */
     #galleryCanvas {
       position: fixed;
       inset: 0;
@@ -80,12 +79,12 @@
       display: block;
     }
 
-    /* Minimal Top Navigation */
+    /* Minimal Clean Header */
     .top-bar {
       position: fixed;
-      top: 18px;
-      left: 24px;
-      right: 24px;
+      top: 16px;
+      left: 20px;
+      right: 20px;
       z-index: 40;
       display: flex;
       align-items: center;
@@ -96,12 +95,12 @@
     .top-brand {
       pointer-events: auto;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14.5px;
       letter-spacing: 0.12em;
       color: var(--ink);
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.74);
+      background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(20, 23, 29, 0.1);
@@ -120,10 +119,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
       border: 1px solid rgba(20, 23, 29, 0.14);
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: var(--ink);
@@ -168,7 +167,7 @@
     /* Quiet Right-Edge Gallery Stop Dots */
     .scroll-dots {
       position: fixed;
-      right: 22px;
+      right: 16px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 35;
@@ -182,7 +181,7 @@
       height: 8px;
       border-radius: 50%;
       border: 1.5px solid rgba(20, 23, 29, 0.45);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       padding: 0;
       cursor: pointer;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
@@ -194,15 +193,15 @@
     }
 
     /* ============================================================
-       EYE-LEVEL 3D CORRIDOR STAGE (Fixed overlay, pointer-events: none so scroll NEVER blocks!)
-       Anchor origin is bottom-center so every exhibit sits cleanly ON the gallery floor line!
+       EYE-LEVEL 3D GALLERY STAGE
+       CRITICAL: Never rely on ancestor perspective across opacity < 1!
+       Per-element perspective(...) is applied directly in JS transforms
+       so every 3D floor-landing tilt renders as a TRUE 3D trapezoid!
        ============================================================ */
     .corridor-stage {
       position: fixed;
       inset: 0;
       z-index: 10;
-      perspective: 1150px;
-      perspective-origin: 50% 43%; /* Human standing eye-level horizon */
       pointer-events: none;
     }
 
@@ -213,8 +212,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-origin: 50% 100%; /* Pivot at bottom base where object meets the floor! */
-      transform-style: preserve-3d;
+      transform-origin: 50% 100%;
       will-change: transform, opacity;
       pointer-events: none;
       touch-action: pan-y;
@@ -224,34 +222,53 @@
     .corridor-stop.in-view { visibility: visible; }
     .corridor-stop.is-front { pointer-events: auto; }
 
-    /* Realistic Floor Contact Shadow underneath every exhibit */
+    /* Realistic Floor Contact Shadow directly under grounded exhibits */
     .floor-contact-shadow {
-      width: 78%;
-      height: 22px;
-      margin-top: -8px;
+      width: 80%;
+      height: 18px;
+      margin-top: -6px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0.08) 54%, transparent 76%);
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.09) 54%, transparent 76%);
       pointer-events: none;
-      transform: rotateX(78deg);
-      transition: transform 0.35s ease, opacity 0.35s ease;
     }
 
-    /* Diffuse shadow projected onto the floor below a FLOATING object */
+    /* Ground Shadow beneath a floating object (shrinks & darkens when the object lands on the floor) */
     .floating-floor-shadow {
-      width: 68%;
-      height: 26px;
-      margin-top: 38px;
+      width: 72%;
+      height: 24px;
+      margin-top: 26px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.04) 55%, transparent 78%);
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.05) 56%, transparent 78%);
       pointer-events: none;
-      transform: rotateX(78deg);
       will-change: transform, opacity;
     }
 
-    /* Elastic Liquid Glass Object Base */
+    /* Wrapper for floating exhibit that falls & lies flat in REAL 3D trapezoid perspective on the floor */
+    .float-drop-plane {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform-origin: 50% 100%;
+      will-change: transform;
+    }
+
+    /* Visible physical slab front-edge thickness when a floating panel lies flat on the floor */
+    .float-slab-edge {
+      width: 94%;
+      height: 10px;
+      margin-top: -6px;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.92), rgba(168, 178, 192, 0.92));
+      border: 1px solid rgba(20, 23, 29, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
     .elastic-obj {
       position: relative;
-      transform-style: preserve-3d;
       will-change: transform;
     }
 
@@ -287,21 +304,20 @@
     body.edit-mode .edit-only { display: inline-flex; }
 
     /* ============================================================
-       STOP 0 (GROUNDED ON FLOOR): MUSEUM STANDING GLASS PLAQUE (落地透明展碑)
+       STOP 0 (GROUNDED ON FLOOR): MUSEUM STANDING GLASS PLAQUE
        ============================================================ */
     .plaque-wrap {
       position: relative;
-      width: min(500px, 88vw);
+      width: min(490px, 86vw);
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-style: preserve-3d;
     }
 
     .plaque-slab {
       position: relative;
       width: 100%;
-      padding: 50px 42px 44px;
+      padding: 46px 38px 40px;
       border-radius: 22px 22px 6px 6px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
@@ -313,27 +329,14 @@
         inset 0 2px 0 rgba(255, 255, 255, 0.98),
         inset 0 -10px 18px -12px rgba(20, 23, 29, 0.14);
       text-align: center;
-      transform-style: preserve-3d;
     }
 
-    .plaque-slab::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: inherit;
-      border: 1px solid rgba(20, 23, 29, 0.14);
-      background: rgba(20, 23, 29, 0.03);
-      transform: translateZ(-16px);
-      pointer-events: none;
-    }
-
-    /* Heavy architectural floor pedestal resting squarely on the white gallery floor */
     .plaque-pedestal {
       width: 72%;
-      height: 58px;
+      height: 54px;
       margin-top: -2px;
       border-radius: 4px 4px 10px 10px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(235, 240, 246, 0.88) 70%, rgba(215, 222, 232, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(232, 238, 245, 0.92) 70%, rgba(210, 218, 229, 0.96) 100%);
       border: 1px solid rgba(20, 23, 29, 0.18);
       box-shadow: inset 0 2px 0 #fff, inset 0 -4px 10px rgba(15, 23, 42, 0.08);
       display: grid;
@@ -342,7 +345,7 @@
 
     .pedestal-scroll-tip {
       font-size: 11.5px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       color: var(--ink-faint);
       user-select: none;
     }
@@ -350,28 +353,25 @@
     .plaque-title {
       margin: 0 0 12px;
       font-family: var(--font-serif);
-      font-size: clamp(30px, 4.4vw, 44px);
+      font-size: clamp(28px, 4.4vw, 42px);
       font-weight: 700;
       letter-spacing: 0.06em;
       line-height: 1.22;
       color: var(--ink);
-      transform: translateZ(16px);
     }
 
     .plaque-sub {
-      margin: 0 auto 24px;
-      max-width: 34ch;
+      margin: 0 auto 22px;
+      max-width: 32ch;
       font-size: 14.5px;
       color: var(--ink-soft);
-      line-height: 1.75;
-      transform: translateZ(12px);
+      line-height: 1.72;
     }
 
     .plaque-author {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      transform: translateZ(14px);
     }
 
     .avatar-coin {
@@ -392,33 +392,19 @@
     .avatar-coin img { width: 100%; height: 100%; object-fit: cover; }
 
     /* ============================================================
-       STOP 1 (FLOATING -> LANDS FLAT ON FLOOR): REAL INTERLOCKING GLASS JIGSAW
+       STOP 1 (FLOATING -> TRUE 3D TRAPEZOID LANDING ON FLOOR): GLASS JIGSAW
        ============================================================ */
     .jigsaw-object-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      width: min(580px, 90vw);
-      transform-style: preserve-3d;
-    }
-
-    .jigsaw-body-lift {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      transform-origin: 50% 100%;
-      transform-style: preserve-3d;
-      will-change: transform;
+      width: min(560px, 88vw);
     }
 
     .jigsaw-board {
       position: relative;
       width: 100%;
       aspect-ratio: 600 / 360;
-      transform-style: preserve-3d;
     }
 
     .jigsaw-svg-piece {
@@ -427,16 +413,15 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      transform-style: preserve-3d;
       will-change: transform;
-      transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .jigsaw-svg-piece svg {
       width: 100%;
       height: 100%;
       overflow: visible;
-      filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.11));
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.12));
     }
 
     .jigsaw-hit {
@@ -447,7 +432,7 @@
 
     .jigsaw-svg-piece:hover { z-index: 6; }
     .jigsaw-svg-piece:hover .jigsaw-hit {
-      fill: rgba(255, 255, 255, 0.92);
+      fill: rgba(255, 255, 255, 0.96);
       stroke: rgba(20, 23, 29, 0.42);
     }
 
@@ -460,27 +445,27 @@
       text-align: center;
       pointer-events: auto;
       cursor: pointer;
-      padding: 8px;
+      padding: 6px;
     }
 
     .jigsaw-word {
       font-family: var(--font-serif);
-      font-size: clamp(16px, 2.1vw, 20px);
+      font-size: clamp(15px, 2.2vw, 20px);
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .jigsaw-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-soft);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .object-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -490,16 +475,15 @@
        ============================================================ */
     .easel-assembly {
       position: relative;
-      width: min(520px, 88vw);
+      width: min(500px, 86vw);
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-style: preserve-3d;
     }
 
     .easel-top-peg {
       width: 24px;
-      height: 18px;
+      height: 16px;
       border-radius: 6px 6px 2px 2px;
       background: linear-gradient(180deg, #2b303a, #171a20);
       margin-bottom: -4px;
@@ -509,12 +493,12 @@
     .easel-canvas-frame {
       position: relative;
       width: 100%;
-      min-height: 280px;
+      min-height: 265px;
       border-radius: 14px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
       -webkit-backdrop-filter: blur(10px) saturate(140%);
-      border: 2px solid rgba(255, 255, 255, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.98);
       outline: 1.5px solid rgba(20, 23, 29, 0.16);
       box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
       overflow: hidden;
@@ -522,18 +506,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 36px 34px;
-      transform-style: preserve-3d;
-    }
-
-    .easel-canvas-frame::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border-radius: inherit;
-      border: 1px solid rgba(20, 23, 29, 0.12);
-      transform: translateZ(-14px);
-      pointer-events: none;
+      padding: 34px 30px;
     }
 
     #easelPaintCanvas {
@@ -550,13 +523,12 @@
       z-index: 4;
       margin: 0;
       font-family: var(--font-serif);
-      font-size: clamp(20px, 2.7vw, 28px);
+      font-size: clamp(19px, 2.7vw, 27px);
       line-height: 1.48;
       text-align: center;
       color: var(--ink);
-      max-width: 24ch;
-      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.95);
-      transform: translateZ(18px);
+      max-width: 23ch;
+      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.96);
     }
 
     .easel-ledge {
@@ -569,11 +541,10 @@
       margin-top: -2px;
     }
 
-    /* Full floor-standing easel tripod legs resting on the gallery floor */
     .easel-tripod {
       position: relative;
       width: 82%;
-      height: 108px;
+      height: 102px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -582,34 +553,23 @@
       position: absolute;
       top: 0;
       width: 9px;
-      height: 112px;
+      height: 106px;
       background: linear-gradient(180deg, #252a34 0%, #3d4452 100%);
       border-radius: 0 0 4px 4px;
     }
     .easel-leg.left { left: 16%; transform: rotate(11deg); transform-origin: top center; }
     .easel-leg.right { right: 16%; transform: rotate(-11deg); transform-origin: top center; }
-    .easel-leg.back { left: 50%; height: 96px; opacity: 0.45; transform: translateX(-50%); }
+    .easel-leg.back { left: 50%; height: 92px; opacity: 0.45; transform: translateX(-50%); }
 
     /* ============================================================
-       STOP 3 (FLOATING -> LANDS FLAT ON FLOOR): VINYL SLEEVES & POLAROIDS
+       STOP 3 (FLOATING -> TRUE 3D TRAPEZOID LANDING ON FLOOR): VINYL & POLAROID
+       Clean single-row display so records NEVER collide on mobile or desktop!
        ============================================================ */
     .records-section {
-      width: min(820px, 92vw);
+      width: min(760px, 90vw);
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-style: preserve-3d;
-    }
-
-    .records-body-lift {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      transform-origin: 50% 100%;
-      transform-style: preserve-3d;
-      will-change: transform;
     }
 
     .vinyl-shelf {
@@ -618,63 +578,61 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 38px;
-      flex-wrap: wrap;
-      padding: 14px 16px 20px;
-      transform-style: preserve-3d;
+      gap: 44px;
+      padding: 12px 26px 18px 12px;
     }
 
     .shelf-plank {
       width: 96%;
       height: 10px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(220,226,235,0.74));
-      border: 1px solid rgba(20, 23, 29, 0.14);
-      box-shadow: 0 18px 28px -10px rgba(15, 23, 42, 0.2);
-      margin-top: -14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(215,222,232,0.88));
+      border: 1px solid rgba(20, 23, 29, 0.16);
+      box-shadow: 0 14px 24px -10px rgba(15, 23, 42, 0.22);
+      margin-top: -12px;
     }
 
     .vinyl-item {
       position: relative;
-      width: 198px;
-      height: 198px;
+      width: 192px;
+      height: 192px;
+      flex-shrink: 0;
       cursor: pointer;
-      transform-style: preserve-3d;
-      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .vinyl-item:hover {
-      transform: translateY(-12px) rotateY(-8deg) rotateX(5deg) scale(1.03);
+      transform: translateY(-10px) scale(1.03);
       z-index: 10;
     }
 
     .vinyl-disc {
       position: absolute;
-      top: 9px;
+      top: 8px;
       right: -20px;
-      width: 180px;
-      height: 180px;
+      width: 176px;
+      height: 176px;
       border-radius: 50%;
       background:
         radial-gradient(circle at center,
-          rgba(255,255,255,0.95) 0 14%,
+          rgba(255,255,255,0.96) 0 14%,
           var(--disc-color, #e23d28) 14.5% 27%,
-          rgba(255,255,255,0.62) 27.5% 29%,
+          rgba(255,255,255,0.68) 27.5% 29%,
           rgba(20,23,29,0.08) 29.5% 44%,
-          rgba(255,255,255,0.5) 45% 60%,
+          rgba(255,255,255,0.58) 45% 60%,
           rgba(20,23,29,0.11) 60.5% 76%,
-          rgba(255,255,255,0.65) 77% 97%,
+          rgba(255,255,255,0.72) 77% 97%,
           rgba(20,23,29,0.22) 98% 100%
         );
-      border: 1px solid rgba(20, 23, 29, 0.16);
-      box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.22);
-      transform: translateZ(-8px) translateX(0px) rotate(0deg);
-      transition: transform 0.58s cubic-bezier(0.34, 1.48, 0.64, 1);
+      border: 1px solid rgba(20, 23, 29, 0.18);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.22);
+      transform: translateX(0px) rotate(0deg);
+      transition: transform 0.55s cubic-bezier(0.34, 1.48, 0.64, 1);
       pointer-events: none;
     }
 
     .vinyl-item:hover .vinyl-disc {
-      transform: translateZ(-8px) translateX(46px) rotate(85deg);
+      transform: translateX(42px) rotate(80deg);
     }
 
     .vinyl-sleeve {
@@ -685,7 +643,7 @@
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(145%);
       -webkit-backdrop-filter: blur(10px) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
       outline: 1px solid rgba(20, 23, 29, 0.16);
       box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
       padding: 18px 16px 14px;
@@ -700,11 +658,11 @@
       position: absolute;
       top: -18px;
       right: -18px;
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       border-radius: 44% 56% 62% 38% / 42% 48% 52% 58%;
       background: var(--disc-color, #e23d28);
-      opacity: 0.22;
+      opacity: 0.24;
       pointer-events: none;
     }
 
@@ -735,35 +693,36 @@
       border-top: 1px solid rgba(20, 23, 29, 0.1);
     }
 
+    /* Polaroid Single-Row / Carousel */
     .polaroid-table {
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
       gap: 22px;
       padding: 8px 0;
     }
 
     .polaroid-card {
-      width: 196px;
+      width: 192px;
+      flex-shrink: 0;
       padding: 11px 11px 16px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(20, 23, 29, 0.13);
-      box-shadow: 0 20px 38px -16px rgba(15, 23, 42, 0.2);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(20, 23, 29, 0.14);
+      box-shadow: 0 20px 38px -16px rgba(15, 23, 42, 0.22);
       cursor: pointer;
       transform: rotate(var(--tilt, -2deg));
-      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .polaroid-card:hover {
-      transform: rotate(0deg) translateY(-12px) scale(1.04);
+      transform: rotate(0deg) translateY(-10px) scale(1.04);
       z-index: 8;
     }
     .polaroid-window {
       width: 100%;
-      height: 138px;
+      height: 132px;
       border-radius: 3px;
-      background: linear-gradient(145deg, rgba(245, 247, 250, 0.85), rgba(235, 240, 248, 0.6));
+      background: linear-gradient(145deg, rgba(245, 247, 250, 0.9), rgba(235, 240, 248, 0.7));
       border: 1px solid rgba(20, 23, 29, 0.08);
       overflow: hidden;
       display: grid;
@@ -785,23 +744,46 @@
       margin-top: 4px;
     }
 
+    /* Mobile Single-Item Pager for Vinyl / Polaroid (Zero Overlapping Rows!) */
+    .mobile-pager {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .mobile-pager { display: flex; }
+      .vinyl-shelf { padding: 10px 32px 16px 8px; gap: 0; }
+      .vinyl-item { width: 220px; height: 220px; }
+      .vinyl-disc { width: 200px; height: 200px; right: -28px; }
+      .polaroid-card { width: 226px; }
+      .plaque-slab { padding: 34px 22px 28px; }
+      .easel-canvas-frame { padding: 26px 20px; min-height: 215px; }
+      .easel-tripod { height: 74px; }
+      .easel-leg { height: 78px; }
+      .scroll-dots { right: 10px; }
+      .editor-grid, .editor-split { grid-template-columns: 1fr; }
+      .field.full { grid-column: span 1; }
+    }
+
     /* ============================================================
        STOP 4 (GROUNDED ON FLOOR): FLOOR-STANDING GLASS CLIPBOARD LECTERN
        ============================================================ */
     .clipboard-obj {
       position: relative;
-      width: min(470px, 88vw);
+      width: min(460px, 86vw);
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-style: preserve-3d;
     }
 
     .clipboard-metal-clip {
       position: relative;
       margin: 0 auto -15px;
-      width: 126px;
-      height: 32px;
+      width: 120px;
+      height: 30px;
       border-radius: 10px 10px 6px 6px;
       background: linear-gradient(180deg, #e8edf4 0%, #c8d0dc 52%, #aeb8c7 100%);
       border: 1px solid rgba(20, 23, 29, 0.24);
@@ -809,11 +791,10 @@
       z-index: 6;
       display: grid;
       place-items: center;
-      transform: translateZ(18px);
     }
     .clipboard-metal-clip::after {
       content: "";
-      width: 32px;
+      width: 30px;
       height: 7px;
       border-radius: 999px;
       background: rgba(20, 23, 29, 0.22);
@@ -823,7 +804,7 @@
       position: relative;
       width: 100%;
       border-radius: 18px;
-      padding: 36px 28px 26px;
+      padding: 34px 24px 22px;
       background: var(--glass-bg);
       backdrop-filter: blur(10px) saturate(140%);
       -webkit-backdrop-filter: blur(10px) saturate(140%);
@@ -832,14 +813,12 @@
       box-shadow: var(--glass-shadow), inset 0 2px 0 #fff;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      transform-style: preserve-3d;
+      gap: 12px;
     }
 
-    /* Grounded floor lectern stand stem & base plate */
     .lectern-stem {
       width: 10px;
-      height: 54px;
+      height: 52px;
       background: linear-gradient(90deg, #252a34, #4b5463, #252a34);
     }
     .lectern-foot {
@@ -850,16 +829,16 @@
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
     }
 
-    .memo-list { display: flex; flex-direction: column; gap: 9px; }
+    .memo-list { display: flex; flex-direction: column; gap: 8px; }
 
     .memo-slip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 13px;
+      padding: 9px 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(20, 23, 29, 0.1);
       border-left: 4px solid var(--slip-color, var(--paint-red));
       font-size: 13.5px;
@@ -882,7 +861,7 @@
     .clean-textarea {
       flex: 1;
       width: 100%;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(20, 23, 29, 0.16);
       border-radius: 12px;
       padding: 9px 13px;
@@ -918,8 +897,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      perspective: 1200px;
-      background: rgba(252, 252, 253, 0.68);
+      background: rgba(252, 252, 253, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       opacity: 0;
@@ -934,17 +912,17 @@
       display: flex;
       flex-direction: column;
       border-radius: 22px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid #fff;
       outline: 1px solid rgba(20, 23, 29, 0.14);
       box-shadow: 0 32px 70px -20px rgba(15, 23, 42, 0.22);
       overflow: hidden;
-      transform: translate3d(0, 20px, -260px) scale(0.86);
+      transform: perspective(1000px) translate3d(0, 24px, -180px) scale(0.9);
       opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.42s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease;
     }
     .modal-backdrop.visible .modal-sheet {
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
       opacity: 1;
     }
 
@@ -957,7 +935,7 @@
       border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
-    .modal-body { overflow-y: auto; padding: 26px 30px 32px; flex: 1; }
+    .modal-body { overflow-y: auto; padding: 24px 26px 30px; flex: 1; }
 
     .prose { font-size: 15.5px; line-height: 1.85; color: var(--ink-soft); }
     .prose h1, .prose h2, .prose h3 { color: var(--ink); margin: 1.4em 0 0.5em; }
@@ -984,7 +962,7 @@
     .field.full { grid-column: span 2; }
     .field label { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
 
-    .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 250px; }
+    .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 240px; }
     .editor-preview {
       padding: 14px 16px;
       border-radius: 12px;
@@ -1026,32 +1004,15 @@
       from { opacity: 0; transform: translateY(12px) scale(0.9); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    @media (max-width: 720px) {
-      .plaque-slab { padding: 34px 22px 30px; }
-      .easel-canvas-frame { padding: 28px 20px; min-height: 220px; }
-      .easel-tripod { height: 76px; }
-      .easel-leg { height: 80px; }
-      .scroll-dots { right: 10px; }
-      .editor-grid, .editor-split { grid-template-columns: 1fr; }
-      .field.full { grid-column: span 1; }
-      .vinyl-shelf { gap: 18px; }
-      .vinyl-item { width: 162px; height: 162px; }
-      .vinyl-disc { width: 146px; height: 146px; }
-    }
   </style>
 </head>
 <body>
-  <!-- Eye-Level Human Perspective White Arched Gallery Canvas -->
   <canvas id="galleryCanvas" aria-hidden="true"></canvas>
-
-  <!-- Real Native Vertical Scroll Track (600vh directly on root html document!) -->
   <div class="scroll-track" id="scrollTrack" aria-hidden="true"></div>
 
   <input type="file" id="avatarInput" accept="image/*" hidden />
   <input type="file" id="jsonImportInput" accept="application/json,.json" hidden />
 
-  <!-- Minimal Clean Header -->
   <header class="top-bar">
     <button class="top-brand" id="brandTopBtn" data-editable="brand" contenteditable="false" type="button">白境手记</button>
     <div class="top-actions">
@@ -1060,21 +1021,14 @@
     </div>
   </header>
 
-  <!-- Quiet Right-Edge Gallery Stop Dots -->
   <nav class="scroll-dots" id="scrollDots" aria-label="长廊位置">
     <button class="scroll-dot active" data-stop-idx="0" title="落地玻璃展碑"></button>
-    <button class="scroll-dot" data-stop-idx="1" title="悬浮拼图（下滑落地）"></button>
+    <button class="scroll-dot" data-stop-idx="1" title="悬浮拼图（下滑落平地面）"></button>
     <button class="scroll-dot" data-stop-idx="2" title="落地玻璃画架"></button>
-    <button class="scroll-dot" data-stop-idx="3" title="悬浮黑胶（下滑落地）"></button>
+    <button class="scroll-dot" data-stop-idx="3" title="悬浮黑胶（下滑落平地面）"></button>
     <button class="scroll-dot" data-stop-idx="4" title="落地便签架"></button>
   </nav>
 
-  <!-- ============================================================
-       EYE-LEVEL 3D GALLERY STAGE
-       - Grounded objects (data-mode="floor") stand directly ON the white floor!
-       - Floating objects (data-mode="float-drop") hover above a floor shadow,
-         and DROP & LAND FLAT ONTO THE GALLERY FLOOR as you scroll down!
-       ============================================================ -->
   <main class="corridor-stage" id="corridorStage">
 
     <!-- STOP 0 (ON FLOOR): 落地博物馆玻璃展碑 -->
@@ -1096,16 +1050,17 @@
       </div>
     </section>
 
-    <!-- STOP 1 (FLOATING -> DROPS & LANDS ON FLOOR): 透明咬合拼图板 -->
+    <!-- STOP 1 (FLOATING -> TRUE 3D TRAPEZOID LANDING ON FLOOR): 透明咬合拼图 -->
     <section class="corridor-stop" data-stop="1" data-mode="float-drop">
       <div class="jigsaw-object-wrap">
-        <div class="jigsaw-body-lift" data-float-body>
+        <div class="float-drop-plane" data-float-body>
           <div class="jigsaw-board" id="jigsawBoard"></div>
           <div class="object-controls">
             <button class="pill-btn sm" id="btnScatter">打散拼图</button>
             <button class="pill-btn sm solid" id="btnSnap">磁吸拼合</button>
           </div>
         </div>
+        <div class="float-slab-edge" data-slab-edge aria-hidden="true"></div>
         <div class="floating-floor-shadow" data-float-shadow aria-hidden="true"></div>
       </div>
     </section>
@@ -1133,17 +1088,23 @@
       </div>
     </section>
 
-    <!-- STOP 3 (FLOATING -> DROPS & LANDS ON FLOOR): 透明黑胶唱片 / 拍立得 -->
+    <!-- STOP 3 (FLOATING -> TRUE 3D TRAPEZOID LANDING ON FLOOR): 透明黑胶唱片 / 拍立得 -->
     <section class="corridor-stop" data-stop="3" data-mode="float-drop">
       <div class="records-section">
-        <div class="records-body-lift" data-float-body>
+        <div class="float-drop-plane" data-float-body>
           <div class="object-controls">
             <button class="pill-btn sm solid" id="modeVinylBtn">透明黑胶唱片</button>
             <button class="pill-btn sm" id="modePolaroidBtn">拍立得相纸</button>
             <button class="pill-btn sm" id="btnAddRecord">+ 新建文章</button>
           </div>
           <div id="recordsMount" style="width:100%;"></div>
+          <div class="mobile-pager" id="mobilePager">
+            <button class="pill-btn sm" id="recPrevBtn" type="button">←</button>
+            <span id="recPageLabel" style="font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);">1 / 3</span>
+            <button class="pill-btn sm" id="recNextBtn" type="button">→</button>
+          </div>
         </div>
+        <div class="float-slab-edge" data-slab-edge aria-hidden="true"></div>
         <div class="floating-floor-shadow" data-float-shadow aria-hidden="true"></div>
       </div>
     </section>
@@ -1176,7 +1137,6 @@
 
   </main>
 
-  <!-- Reader & Live Markdown Editor Modal -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-head" id="modalHead"></div>
@@ -1190,7 +1150,7 @@
     /* ============================================================
        1. STATE & STORAGE
        ============================================================ */
-    const STORAGE_KEY = 'white_gallery_blog_v5';
+    const STORAGE_KEY = 'white_gallery_blog_v6';
     const PIGMENTS = ['#e23d28', '#1a4fff', '#eab000', '#0b966b', '#181c24'];
     const STOP_Z_STEP = 780;
 
@@ -1213,7 +1173,7 @@
         { word: '留白', sub: '空间信仰' }
       ],
       memos: [
-        { id: 'm1', text: '立碑、画架与便签架稳立于地面；悬浮的拼图与黑胶会在下滑时落到地上。', color: '#e23d28' },
+        { id: 'm1', text: '立碑、画架与便签架稳立于地面；悬浮拼图与黑胶会在下滑时真正平躺落到地面。', color: '#e23d28' },
         { id: 'm2', text: '采用人的正面平视视角，能清楚看见脚下延伸的画廊石面与拱门。', color: '#1a4fff' },
         { id: 'm3', text: '点击右上角「编辑」可原地修改所有文字，点击「写文章」即可创作。', color: '#0b966b' }
       ],
@@ -1225,7 +1185,7 @@
           color: '#e23d28',
           content: `## 让器物真正落在地上
 
-把视线调回人站立时的正面平视高度，地平线略微抬高，宽阔的白色地面向远处延展。立碑与画架稳稳踩在地面接触投影上，而悬浮在空中的拼图与黑胶架在离开视野时，会受重力落到画廊地面上。
+把视线调回人站立时的正面平视高度，地平线略微抬高，宽阔的白色地面向远处延展。立碑与画架稳稳踩在地面接触投影上，而悬浮在空中的拼图与黑胶架在离开视野时，会以真实的 3D 透视梯形平躺落到画廊石面上。
 
 > 一旦画面里出现了重力，伪 3D 空间便真正活了起来。`
         },
@@ -1269,6 +1229,7 @@
     let state = loadState();
     let editMode = false;
     let recordViewMode = 'vinyl';
+    let mobileRecIndex = 0;
     let puzzleScattered = false;
     let modalOpen = false;
 
@@ -1291,10 +1252,7 @@
     }
 
     function getMaxScroll() {
-      const docH = Math.max(
-        scrollTrack ? scrollTrack.offsetHeight : 0,
-        document.documentElement.scrollHeight
-      );
+      const docH = Math.max(scrollTrack ? scrollTrack.offsetHeight : 0, document.documentElement.scrollHeight);
       return Math.max(1, docH - window.innerHeight);
     }
 
@@ -1305,7 +1263,7 @@
     }
 
     /* ============================================================
-       2. REAL ORGANIC WET PAINT PUDDLE GENERATOR (Offscreen Stamps)
+       2. REAL ORGANIC WET PAINT PUDDLE GENERATOR
        ============================================================ */
     function createRealPaintPuddleStamp(color, seed = Math.random() * 999) {
       const size = 360;
@@ -1408,7 +1366,7 @@
       milestoneSplashes.push({
         stamp: createRealPaintPuddleStamp(color, Math.random() * 999),
         x: cw * (0.44 + Math.random() * 0.12),
-        y: ch * 0.54,
+        y: ch * 0.56,
         rot: Math.random() * 6.28,
         age: 0,
         duration: 1.2
@@ -1417,7 +1375,6 @@
 
     /* ============================================================
        3. HUMAN EYE-LEVEL FRONT PERSPECTIVE GALLERY ENGINE
-       Shared geometry so grounded objects sit ON the EXACT floor line!
        ============================================================ */
     const canvas = document.getElementById('galleryCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -1425,6 +1382,7 @@
     let cw = window.innerWidth;
     let ch = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let wasMobile = cw <= 720;
 
     function resizeCanvas() {
       cw = Math.max(320, window.innerWidth);
@@ -1435,20 +1393,21 @@
       canvas.style.width = cw + 'px';
       canvas.style.height = ch + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const isMob = cw <= 720;
+      if (isMob !== wasMobile) {
+        wasMobile = isMob;
+        renderRecords();
+      }
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Human standing eye-level geometry helper shared by Canvas AND DOM exhibits!
     function getEyeLevelMetrics() {
-      const fov = Math.min(cw, ch) * 0.82 + 220;
-      // Eye height sits at 43% from top -> wide 57% walkable floor below eye level!
-      const horizonY = ch * 0.43;
-      // Floor world depth below human eye level (projects to ~88% of viewport height at z = 0)
-      const floorWorldY = ch * 0.45;
-      // Tall gallery arch spring line above human eye level
+      const fov = Math.min(cw, ch) * 0.85 + 220;
+      const horizonY = ch * 0.42;
+      const floorWorldY = ch * 0.44;
       const springWorldY = -ch * 0.24;
-      const corridorHalfW = Math.max(460, cw * 0.46);
+      const corridorHalfW = Math.max(420, cw * 0.48);
       return { fov, horizonY, floorWorldY, springWorldY, corridorHalfW };
     }
 
@@ -1483,37 +1442,35 @@
       cam.y += (cam.ty - cam.y) * Math.min(1, dt * 6);
       cam.progress += (cam.targetProgress - cam.progress) * Math.min(1, dt * 11);
 
-      // Pure white gallery background
       ctx.fillStyle = '#fcfcfd';
       ctx.fillRect(0, 0, cw, ch);
 
       const { fov, horizonY, floorWorldY, springWorldY, corridorHalfW } = getEyeLevelMetrics();
-      const cx = cw * 0.5 - cam.x * 58;
-      const cy = horizonY - cam.y * 26;
-      const ox = -cam.x * 32;
-      const oy = -cam.y * 16;
+      const cx = cw * 0.5 - cam.x * 54;
+      const cy = horizonY - cam.y * 24;
+      const ox = -cam.x * 30;
+      const oy = -cam.y * 15;
 
-      const archSpacing = 390; // 2 arches per exhibit stop (2 * 390 = 780)
+      const archSpacing = 390;
       const maxZ = 2730;
       const zTravel = cam.progress * STOP_Z_STEP;
       const zOffset = ((zTravel % archSpacing) + archSpacing) % archSpacing;
 
-      // Subtle warm-alabaster floor wash below the horizon so the ground plane reads immediately at eye level
+      // Ground plane subtle alabaster fill below vanishing floor horizon
       const floorStart = p3(ox, floorWorldY + oy, maxZ, cx, cy, fov);
       const floorTopY = floorStart ? floorStart[1] : cy;
-      ctx.fillStyle = '#f4f6f9';
+      ctx.fillStyle = '#f3f5f8';
       ctx.fillRect(0, floorTopY, cw, ch - floorTopY);
 
-      // 1. Eye-Level Floor Perspective Lines (baseboards + gallery stone walkway seams)
+      // 1. Floor Stone Perspective Lines & Wall Cornices
       ctx.beginPath();
-      const floorXOffsets = [-corridorHalfW, -corridorHalfW * 0.48, 0, corridorHalfW * 0.48, corridorHalfW];
-      for (let i = 0; i < floorXOffsets.length; i++) {
-        const fx = floorXOffsets[i] + ox;
+      const floorXs = [-corridorHalfW, -corridorHalfW * 0.48, 0, corridorHalfW * 0.48, corridorHalfW];
+      for (let i = 0; i < floorXs.length; i++) {
+        const fx = floorXs[i] + ox;
         const a = p3(fx, floorWorldY + oy, -120, cx, cy, fov);
         const b = p3(fx, floorWorldY + oy, maxZ, cx, cy, fov);
         if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
       }
-      // Wall cornice lines where arches spring above human eye height
       const cL1 = p3(-corridorHalfW + ox, springWorldY + oy, -120, cx, cy, fov);
       const cL2 = p3(-corridorHalfW + ox, springWorldY + oy, maxZ, cx, cy, fov);
       const cR1 = p3( corridorHalfW + ox, springWorldY + oy, -120, cx, cy, fov);
@@ -1524,7 +1481,7 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // 2. Receding Eye-Level Tall Gallery Archways & Floor Stone Seams (Batched)
+      // 2. Receding Modernist Tall Archways & Floor Seams
       const nearPath = new Path2D();
       const farPath = new Path2D();
 
@@ -1543,14 +1500,11 @@
         if (!bL || !sL || !sR || !bR || !archCenter) continue;
 
         const rScreen = corridorHalfW * archCenter[2];
-
-        // Tall gallery arch rising well above eye level
         target.moveTo(bL[0], bL[1]);
         target.lineTo(sL[0], sL[1]);
         target.arc(archCenter[0], archCenter[1], rScreen, Math.PI, 0, false);
         target.lineTo(bR[0], bR[1]);
 
-        // Subtle inner arch depth molding
         const innerR = rScreen * 0.93;
         if (innerR > 18) {
           target.moveTo(archCenter[0] - innerR, bL[1]);
@@ -1558,8 +1512,6 @@
           target.arc(archCenter[0], archCenter[1], innerR, Math.PI, 0, false);
           target.lineTo(archCenter[0] + innerR, bR[1]);
         }
-
-        // Crisp horizontal gallery floor joint connecting left & right column bases
         target.moveTo(bL[0], bL[1]);
         target.lineTo(bR[0], bR[1]);
       }
@@ -1570,7 +1522,7 @@
       ctx.strokeStyle = 'rgba(20, 23, 29, 0.22)';
       ctx.stroke(nearPath);
 
-      // Distant End-Wall Gallery Arch Portal (Human Eye-Level Vanishing Anchor)
+      // Distant End-Wall Arch Portal
       const endFloorL = p3(-corridorHalfW * 0.42 + ox, floorWorldY + oy, maxZ * 0.95, cx, cy, fov);
       const endFloorR = p3( corridorHalfW * 0.42 + ox, floorWorldY + oy, maxZ * 0.95, cx, cy, fov);
       const endTopC = p3(ox, springWorldY * 0.4 + oy, maxZ * 0.95, cx, cy, fov);
@@ -1585,14 +1537,13 @@
         ctx.stroke();
       }
 
-      // 3. STAGE-BOUND PAINT SPLATTER (Easel Exhibit Zone Only — Progress ~ 1.2..2.8)
+      // 3. Stage-Bound Paint Splatter in Easel Exhibit Zone (Progress ~ 1.3..2.7)
       const easelDist = Math.abs(cam.progress - 2.0);
-      if (easelDist < 0.92) {
-        const strength = Math.max(0, 1 - easelDist / 0.92);
+      if (easelDist < 0.88) {
+        const strength = Math.max(0, 1 - easelDist / 0.88);
         const bloom = 1 - Math.pow(1 - strength, 2.5);
         const zDelta = (2.0 - cam.progress) * STOP_Z_STEP;
 
-        // Painted onto the left & right gallery walls + edge of floor around the Easel exhibit
         const leftWall = p3(-360 + ox, 20 + oy, Math.max(50, 130 + zDelta), cx, cy, fov);
         const rightFloor = p3(350 + ox, floorWorldY * 0.78 + oy, Math.max(50, 160 + zDelta), cx, cy, fov);
 
@@ -1610,14 +1561,14 @@
           ctx.save();
           ctx.globalAlpha = 0.72 * bloom;
           ctx.translate(rightFloor[0], rightFloor[1]);
-          ctx.scale(1, 0.58); // Foreshortened onto the gallery floor plane!
+          ctx.scale(1, 0.56);
           ctx.rotate(0.45);
           ctx.drawImage(easelZoneSplashBlue, -sz / 2, -sz / 2, sz, sz);
           ctx.restore();
         }
       }
 
-      // 4. MILESTONE PAINT SPLATTER (Only on Jigsaw Magnetic Snap / Article Publish)
+      // 4. Milestone Paint Splatter (Jigsaw Snap / Publish Post)
       for (let i = milestoneSplashes.length - 1; i >= 0; i--) {
         const ms = milestoneSplashes[i];
         ms.age += dt;
@@ -1636,110 +1587,132 @@
     }
 
     /* ============================================================
-       4. FLOOR-LOCKED & FLOAT-TO-FLOOR 3D CHOREOGRAPHY
-       - Grounded exhibits rest directly ON the exact projected gallery floor line!
-       - Floating exhibits hover gracefully, and DROP & LAND FLAT ON THE FLOOR
-         when you scroll down past them!
+       4. TRUE 3D TRAPEZOID FLOOR-LANDING & FLOOR-GROUNDED CHOREOGRAPHY
+       Using per-element perspective(640px) directly inside transform so
+       rotateX(76deg) NEVER flattens into 2D squishing!
        ============================================================ */
     function updateCorridorObjects() {
       const p = cam.progress;
       const activeIdx = Math.round(p);
       const { fov, horizonY, floorWorldY } = getEyeLevelMetrics();
-      const cy = horizonY - cam.y * 26;
-      const oy = -cam.y * 16;
+      const cy = horizonY - cam.y * 24;
+      const oy = -cam.y * 15;
 
       for (let i = 0; i < TOTAL_STOPS; i++) {
         const el = stops[i];
-        const mode = el.dataset.mode; // 'floor' | 'float-drop'
+        const mode = el.dataset.mode;
         const dist = i - p;
 
-        if (dist < -1.05 || dist > 2.05) {
+        if (dist < -1.05 || dist > 1.75) {
           el.classList.remove('in-view', 'is-front');
           continue;
         }
 
         el.classList.add('in-view');
-        el.classList.toggle('is-front', Math.abs(dist) < 0.25);
+        el.classList.toggle('is-front', Math.abs(dist) < 0.24);
 
-        const objH = el.offsetHeight || 420;
-        const swayX = -cam.x * (14 / (1 + Math.max(0, dist)));
+        const objH = el.offsetHeight || 400;
+        const swayX = -cam.x * (12 / (1 + Math.max(0, dist)));
 
-        // Compute the EXACT screen-Y of the white gallery floor at this object's Z-depth!
         const zWorld = Math.max(-80, dist * STOP_Z_STEP);
         const perspScale = fov / (fov + zWorld);
         const floorScreenY = cy + (floorWorldY + oy) * perspScale;
-
-        // Place bottom of the exhibit container squarely on floorScreenY!
         const baseTopY = floorScreenY - objH;
 
         let tx = swayX;
         let ty = baseTopY;
-        let rx = 0;
         let ry = 0;
         let sc = perspScale;
         let op = 1;
 
         const floatBody = el.querySelector('[data-float-body]');
         const floatShadow = el.querySelector('[data-float-shadow]');
+        const slabEdge = el.querySelector('[data-slab-edge]');
 
         if (dist >= 0) {
-          // AHEAD IN THE GALLERY: clearly visible further down the corridor, standing ON the floor (or floating above it)
+          // AHEAD IN THE DISTANCE:
+          // Keep distant stop subtle (0.16..0.24) when another stop is right in front so text NEVER bleeds through!
+          // As you scroll past the front stop (dist drops 0.7 -> 0), the upcoming stop smoothly clarifies & walks forward!
           const peekSide = (i % 2 === 0 ? -1 : 1);
-          tx += peekSide * Math.sin(Math.min(1, dist) * Math.PI * 0.5) * 46;
-          op = dist <= 1.0
-            ? (1 - dist * 0.42)
-            : Math.max(0, 0.58 - (dist - 1.0) * 0.62);
+          tx += peekSide * Math.sin(Math.min(1, dist) * Math.PI * 0.5) * 32;
+
+          if (dist < 0.15) {
+            op = 1;
+          } else if (dist <= 0.85) {
+            const k = (dist - 0.15) / 0.70;
+            op = 1 - Math.pow(k, 1.35) * 0.82; // drops cleanly to 0.18 at dist=0.85
+          } else {
+            op = Math.max(0, 0.18 - (dist - 0.85) * 0.22);
+          }
+
           el.style.zIndex = String(30 - Math.round(dist * 10));
 
           if (mode === 'float-drop' && floatBody && floatShadow) {
-            // Hover smoothly above the gallery floor!
-            const hoverLift = -52;
-            floatBody.style.transform = `translate3d(0, ${hoverLift}px, 0) rotateX(0deg)`;
-            floatShadow.style.transform = `rotateX(78deg) scale(0.86)`;
-            floatShadow.style.opacity = '0.68';
+            // Hovering upright above the white gallery floor
+            floatBody.style.transform = `perspective(680px) translate3d(0, -48px, 0) rotateX(0deg)`;
+            floatShadow.style.transform = `scale(0.84)`;
+            floatShadow.style.opacity = '0.52';
+            if (slabEdge) slabEdge.style.opacity = '0';
           }
         } else {
           // SCROLLING PAST THIS EXHIBIT (dist < 0)
-          const leave = Math.min(1, -dist * 1.35);
+          const leave = Math.min(1, -dist * 1.25);
           el.style.zIndex = '35';
 
           if (mode === 'float-drop' && floatBody && floatShadow) {
-            // === FLOATING EXHIBIT DROPS & LANDS FLAT ONTO THE GALLERY FLOOR! ===
-            // Phase 1 (0 -> 0.55): Falls down under gravity & pitches flat onto the floor (rotateX -> 68deg)
-            const dropT = Math.min(1, leave / 0.55);
-            // Slight elastic touchdown feel
-            const dropEase = dropT < 0.82
-              ? Math.pow(dropT / 0.82, 2.0)
-              : 1 - Math.sin(((dropT - 0.82) / 0.18) * Math.PI) * 0.05;
+            // ============================================================
+            // REAL 3D GRAVITY FALL & FLAT TRAPEZOID LANDING ON THE FLOOR!
+            // perspective(620px) is DIRECTLY on floatBody so NO parent opacity
+            // can EVER flatten it into 2D squishing!
+            // ============================================================
+            const fallT = Math.min(1, leave / 0.52);
+            // Accelerating gravity drop + tiny physical floor settle bounce at touchdown
+            let fallEase;
+            if (fallT < 0.80) {
+              fallEase = Math.pow(fallT / 0.80, 1.85);
+            } else {
+              const b = (fallT - 0.80) / 0.20;
+              fallEase = 1 - Math.sin(b * Math.PI) * 0.055;
+            }
 
-            const liftY = -52 * (1 - dropEase) + 26 * dropEase; // Drops down to meet the floor plane!
-            const layFlatRx = 68 * dropEase; // Lies flat in perspective on the white gallery floor!
+            // Drop from hover (-48px) right down onto the floor plane (+24px)
+            const dropY = -48 * (1 - fallEase) + 24 * fallEase;
+            // Pitch backward to 76deg WITH perspective(620px) -> TRUE dramatic 3D trapezoid lying flat on the floor!
+            const floorPitchDeg = 76 * fallEase;
 
-            floatBody.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) rotateX(${layFlatRx.toFixed(1)}deg)`;
-            // Shadow tightens & darkens as the object physically touches down on the floor!
-            const shScale = 0.86 + 0.24 * dropEase;
-            floatShadow.style.transform = `rotateX(78deg) scale(${shScale.toFixed(3)})`;
-            floatShadow.style.opacity = (0.68 + 0.32 * dropEase).toFixed(2);
+            floatBody.style.transform = `perspective(620px) translate3d(0, ${dropY.toFixed(1)}px, 0) rotateX(${floorPitchDeg.toFixed(1)}deg)`;
 
-            // Phase 2 (0.45 -> 1.0): Once landed on the floor, slides smoothly beneath/past your feet as you walk forward!
-            const walkPast = Math.max(0, (leave - 0.42) / 0.58);
+            // Show the physical front thickness edge of the slab once it hits the floor!
+            if (slabEdge) {
+              slabEdge.style.opacity = Math.max(0, (fallEase - 0.55) / 0.45).toFixed(2);
+            }
+
+            // Floor shadow tightens & darkens right underneath the landed object!
+            const shScale = 0.84 + 0.26 * fallEase;
+            floatShadow.style.transform = `scale(${shScale.toFixed(3)})`;
+            floatShadow.style.opacity = (0.52 + 0.46 * fallEase).toFixed(2);
+
+            // Phase 2 (after landing on the floor): You walk forward over/past it along the floor!
+            const walkPast = Math.max(0, (leave - 0.48) / 0.52);
             const pastEase = walkPast * walkPast;
-            ty = baseTopY + pastEase * (ch * 0.34);
-            sc = perspScale * (1 + pastEase * 0.22);
-            op = Math.max(0, 1 - pastEase * 1.15);
+            ty = baseTopY + pastEase * (ch * 0.36);
+            sc = perspScale * (1 + pastEase * 0.26);
+            op = Math.max(0, 1 - Math.pow(walkPast, 1.5) * 1.15);
           } else {
-            // === GROUNDED FLOOR EXHIBIT SLIDES ASIDE ALONG THE GALLERY FLOOR TO CLEAR THE WALKWAY ===
-            const ease = 1 - Math.pow(1 - leave, 2.3);
+            // GROUNDED FLOOR EXHIBIT: Slides smoothly aside along the gallery floor with true 3D turn!
+            const ease = 1 - Math.pow(1 - leave, 2.2);
             const side = (i % 2 === 0 ? -1 : 1);
-            tx += side * ease * (cw * 0.58 + 140);
-            ty = baseTopY + ease * 26;
-            ry = -side * ease * 24;
-            sc = perspScale * (1 + ease * 0.06);
-            op = Math.max(0, 1 - Math.pow(leave, 1.75) * 1.15);
+            tx += side * ease * (cw * 0.62 + 120);
+            ty = baseTopY + ease * 24;
+            ry = -side * ease * 28;
+            sc = perspScale * (1 + ease * 0.05);
+            op = Math.max(0, 1 - Math.pow(leave, 1.7) * 1.15);
           }
         }
 
-        el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        // Apply per-element perspective when turning grounded exhibits aside too!
+        const ryPart = Math.abs(ry) > 0.1 ? `perspective(900px) rotateY(${ry.toFixed(2)}deg)` : '';
+        el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), ${ty.toFixed(1)}px, 0) ${ryPart} scale(${sc.toFixed(3)})`;
         el.style.opacity = op.toFixed(3);
       }
 
@@ -1763,9 +1736,9 @@
     class ElasticObject {
       constructor(el) {
         this.el = el;
-        this.rx = 0; this.ry = 0; this.tz = 0; this.sx = 1; this.sy = 1;
-        this.trx = 0; this.try = 0; this.ttz = 0; this.tsx = 1; this.tsy = 1;
-        this.vrx = 0; this.vry = 0; this.vtz = 0; this.vsx = 0; this.vsy = 0;
+        this.rx = 0; this.ry = 0; this.sx = 1; this.sy = 1;
+        this.trx = 0; this.try = 0; this.tsx = 1; this.tsy = 1;
+        this.vrx = 0; this.vry = 0; this.vsx = 0; this.vsy = 0;
         this.rect = null;
         this.dirty = false;
         this.bind();
@@ -1774,7 +1747,6 @@
         const el = this.el;
         el.addEventListener('pointerenter', () => {
           this.rect = el.getBoundingClientRect();
-          this.ttz = 14;
           this.dirty = true;
           el.style.setProperty('--sheen-op', '0.88');
         });
@@ -1792,14 +1764,12 @@
         });
         el.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button, input, textarea, a, [contenteditable="true"]')) return;
-          this.ttz = -8;
           this.tsx = 1.02; this.tsy = 0.978;
           this.vsx += 0.28; this.vsy -= 0.28;
           this.dirty = true;
         });
         window.addEventListener('pointerup', () => {
           if (this.tsx !== 1 || this.tsy !== 1) {
-            this.ttz = 10;
             this.tsx = 1; this.tsy = 1;
             this.vsx -= 0.3; this.vsy += 0.34;
             this.dirty = true;
@@ -1807,7 +1777,7 @@
         });
         el.addEventListener('pointerleave', () => {
           this.rect = null;
-          this.trx = 0; this.try = 0; this.ttz = 0; this.tsx = 1; this.tsy = 1;
+          this.trx = 0; this.try = 0; this.tsx = 1; this.tsy = 1;
           this.dirty = true;
           el.style.setProperty('--sheen-op', '0.5');
         });
@@ -1821,11 +1791,10 @@
         };
         [this.rx, this.vrx] = sp(this.rx, this.trx, this.vrx);
         [this.ry, this.vry] = sp(this.ry, this.try, this.vry);
-        [this.tz, this.vtz] = sp(this.tz, this.ttz, this.vtz);
         [this.sx, this.vsx] = sp(this.sx, this.tsx, this.vsx);
         [this.sy, this.vsy] = sp(this.sy, this.tsy, this.vsy);
-        this.el.style.transform = `translate3d(0,0,${this.tz.toFixed(1)}px) rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg) scale3d(${this.sx.toFixed(3)},${this.sy.toFixed(3)},1)`;
-        if (Math.abs(this.rx - this.trx) + Math.abs(this.ry - this.try) + Math.abs(this.tz - this.ttz) + Math.abs(this.sx - this.tsx) + Math.abs(this.vrx) < 0.02) {
+        this.el.style.transform = `perspective(900px) rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg) scale3d(${this.sx.toFixed(3)},${this.sy.toFixed(3)},1)`;
+        if (Math.abs(this.rx - this.trx) + Math.abs(this.ry - this.try) + Math.abs(this.sx - this.tsx) + Math.abs(this.vrx) < 0.02) {
           this.dirty = false;
         }
       }
@@ -1873,11 +1842,11 @@
           <div class="jigsaw-svg-piece" data-pidx="${i}">
             <svg viewBox="0 0 600 360">
               <path class="jigsaw-hit" d="${geom.d}"
-                    fill="rgba(255, 255, 255, 0.76)"
-                    stroke="rgba(20, 23, 29, 0.22)"
+                    fill="rgba(255, 255, 255, 0.84)"
+                    stroke="rgba(20, 23, 29, 0.24)"
                     stroke-width="1.6" />
             </svg>
-            <div class="jigsaw-label-layer" style="left:${geom.lx}%;top:${geom.ly}%;transform:translate(-50%,-50%) translateZ(16px);">
+            <div class="jigsaw-label-layer" style="left:${geom.lx}%;top:${geom.ly}%;transform:translate(-50%,-50%);">
               <div class="jigsaw-word" data-jfield="word" data-jidx="${i}" contenteditable="${editMode}">${escapeHtml(item.word)}</div>
               <div class="jigsaw-sub" data-jfield="sub" data-jidx="${i}" contenteditable="${editMode}">${escapeHtml(item.sub)}</div>
             </div>
@@ -1891,7 +1860,7 @@
           if (puzzleScattered) {
             piece.style.transform = 'translate3d(0,0,0) rotateZ(0deg)';
           } else {
-            piece.style.transform = 'translate3d(0,-10px,28px) scale(1.03)';
+            piece.style.transform = 'translate3d(0,-10px,0) scale(1.035)';
             setTimeout(() => { if (!puzzleScattered) piece.style.transform = 'translate3d(0,0,0)'; }, 260);
           }
         });
@@ -1909,10 +1878,10 @@
     document.getElementById('btnScatter').addEventListener('click', () => {
       puzzleScattered = true;
       document.querySelectorAll('.jigsaw-svg-piece').forEach((el, i) => {
-        const ox = (i % 3 - 1) * 54 + (Math.random() - 0.5) * 22;
-        const oy = (i < 3 ? -38 : 38) + (Math.random() - 0.5) * 18;
+        const ox = (i % 3 - 1) * 50 + (Math.random() - 0.5) * 20;
+        const oy = (i < 3 ? -36 : 36) + (Math.random() - 0.5) * 16;
         const rz = (Math.random() - 0.5) * 15;
-        el.style.transform = `translate3d(${ox.toFixed(0)}px, ${oy.toFixed(0)}px, 32px) rotateZ(${rz.toFixed(1)}deg)`;
+        el.style.transform = `translate3d(${ox.toFixed(0)}px, ${oy.toFixed(0)}px, 0) rotateZ(${rz.toFixed(1)}deg)`;
       });
     });
 
@@ -1978,19 +1947,30 @@
 
     /* ============================================================
        8. STOP 3: PHYSICAL VINYL RECORD SLEEVES & POLAROID PRINTS
+       Single-item crisp showcase on mobile, clean single-row on desktop!
        ============================================================ */
     function renderRecords() {
       const mount = document.getElementById('recordsMount');
       const posts = state.posts;
+      const pagerLabel = document.getElementById('recPageLabel');
+
       if (!posts.length) {
-        mount.innerHTML = `<div style="text-align:center;color:var(--ink-faint);padding:40px;">暂无文章，点击上方「+ 新建文章」。</div>`;
+        mount.innerHTML = `<div style="text-align:center;color:var(--ink-faint);padding:34px;">暂无文章，点击上方「+ 新建文章」。</div>`;
+        if (pagerLabel) pagerLabel.textContent = '0 / 0';
         return;
       }
+
+      if (mobileRecIndex >= posts.length) mobileRecIndex = 0;
+      if (mobileRecIndex < 0) mobileRecIndex = posts.length - 1;
+      if (pagerLabel) pagerLabel.textContent = `${mobileRecIndex + 1} / ${posts.length}`;
+
+      const isMobile = window.innerWidth <= 720;
+      const visiblePosts = isMobile ? [posts[mobileRecIndex]] : posts.slice(0, 3);
 
       if (recordViewMode === 'vinyl') {
         mount.innerHTML = `
           <div class="vinyl-shelf">
-            ${posts.map((post) => `
+            ${visiblePosts.map((post) => `
               <article class="vinyl-item" data-read="${post.id}" style="--disc-color:${post.color || '#e23d28'};">
                 <div class="vinyl-disc" aria-hidden="true"></div>
                 <div class="vinyl-sleeve">
@@ -2010,11 +1990,11 @@
           <div class="shelf-plank" aria-hidden="true"></div>
         `;
       } else {
-        const tilts = [-3.2, 2.4, -1.8, 3.0, -2.5];
+        const tilts = [-3.0, 2.2, -1.8];
         mount.innerHTML = `
           <div class="polaroid-table">
-            ${posts.map((post, idx) => `
-              <article class="polaroid-card" data-read="${post.id}" style="--tilt:${tilts[idx % tilts.length]}deg;">
+            ${visiblePosts.map((post, idx) => `
+              <article class="polaroid-card" data-read="${post.id}" style="--tilt:${isMobile ? -1.5 : tilts[idx % tilts.length]}deg;">
                 <div class="polaroid-window">
                   <svg viewBox="0 0 180 140" width="100%" height="100%" aria-hidden="true">
                     <path d="M 30 110 Q 90 15 150 110" fill="none" stroke="rgba(20,23,29,0.22)" stroke-width="1.3" />
@@ -2055,6 +2035,8 @@
       });
     }
 
+    document.getElementById('recPrevBtn').addEventListener('click', () => { mobileRecIndex--; renderRecords(); });
+    document.getElementById('recNextBtn').addEventListener('click', () => { mobileRecIndex++; renderRecords(); });
     document.getElementById('modeVinylBtn').addEventListener('click', () => {
       recordViewMode = 'vinyl';
       document.getElementById('modeVinylBtn').classList.add('solid');
@@ -2170,7 +2152,7 @@
         </div>
       `;
       modalBody.innerHTML = `
-        <h1 style="margin:0 0 18px;font-family:var(--font-serif);font-size:clamp(24px,3.2vw,34px);line-height:1.25;">${escapeHtml(post.title)}</h1>
+        <h1 style="margin:0 0 18px;font-family:var(--font-serif);font-size:clamp(22px,3.2vw,32px);line-height:1.25;">${escapeHtml(post.title)}</h1>
         <div class="prose">${renderMarkdown(post.content)}</div>
       `;
       document.getElementById('mClose').addEventListener('click', closeModal);
@@ -2220,7 +2202,7 @@
           </div>
         </div>
         <div class="editor-split">
-          <textarea class="clean-textarea" id="edContent" style="min-height:250px;font-family:var(--font-mono);font-size:13px;">${escapeHtml(draft.content)}</textarea>
+          <textarea class="clean-textarea" id="edContent" style="min-height:240px;font-family:var(--font-mono);font-size:13px;">${escapeHtml(draft.content)}</textarea>
           <div class="editor-preview prose" id="edPreview"></div>
         </div>
       `;
@@ -2254,6 +2236,7 @@
           if (i !== -1) state.posts[i] = rec;
         } else {
           state.posts.unshift(rec);
+          mobileRecIndex = 0;
         }
         saveState();
         closeModal();
